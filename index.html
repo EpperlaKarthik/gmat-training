@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GMAT Focus Planner — ISB 665+</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0f14;--sur:#13161e;--sur2:#1a1e2a;--sur3:#21263a;--bdr:#2a2f42;
+--acc:#f0c040;--ac2:#5b8af0;--ac3:#3ecf8e;--red:#f05b5b;
+--txt:#e8eaf2;--tx2:#9aa0b8;--tx3:#5a6080;
+--q:#5b8af0;--v:#f05b9e;--d:#3ecf8e;
+--fh:'Syne',sans-serif;--fb:'DM Sans',sans-serif;--fm:'DM Mono',monospace;
+--r:12px;--rs:8px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--txt);font-family:var(--fb);font-size:14px;line-height:1.6;}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:var(--sur);}::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:99px;}
+.app{display:flex;height:100vh;overflow:hidden;}
+
+/* SIDEBAR */
+.sb{width:220px;min-width:220px;background:var(--sur);border-right:1px solid var(--bdr);display:flex;flex-direction:column;overflow-y:auto;}
+.logo{padding:18px 16px 12px;border-bottom:1px solid var(--bdr);}
+.logo h1{font-family:var(--fh);font-size:16px;font-weight:800;color:var(--acc);}
+.logo p{color:var(--tx3);font-size:10px;margin-top:1px;}
+.score-box{margin:12px 14px;background:linear-gradient(135deg,#1a2040,#0d1a30);border:1px solid var(--ac2);border-radius:var(--r);padding:11px 13px;}
+.score-box .lbl{font-size:9px;color:var(--tx3);letter-spacing:1px;text-transform:uppercase;}
+.score-box .tgt{font-family:var(--fh);font-size:24px;font-weight:800;color:var(--acc);}
+.score-box .sch{font-size:10px;color:var(--ac2);margin-top:1px;}
+.ns{padding:10px 0;border-bottom:1px solid var(--bdr);}
+.nsl{font-size:9px;font-weight:700;letter-spacing:1.5px;color:var(--tx3);padding:0 16px 5px;text-transform:uppercase;}
+.ni{display:flex;align-items:center;gap:8px;padding:7px 16px;cursor:pointer;color:var(--tx2);font-size:12px;transition:all .15s;border-left:2px solid transparent;}
+.ni:hover{background:var(--sur2);color:var(--txt);}
+.ni.active{background:var(--sur2);color:var(--txt);border-left-color:var(--acc);}
+.ni .ic{font-size:13px;width:15px;text-align:center;}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;}
+.pg{display:none;padding:24px 28px;}
+.pg.active{display:block;animation:fi .2s ease;}
+@keyframes fi{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+.ph{margin-bottom:20px;}
+.ph h2{font-family:var(--fh);font-size:21px;font-weight:800;letter-spacing:-.5px;}
+.ph p{color:var(--tx2);font-size:12px;margin-top:3px;}
+
+/* TAGS */
+.tag{font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px;letter-spacing:.5px;}
+.tq{background:rgba(91,138,240,.15);color:var(--q);}
+.tv{background:rgba(240,91,158,.15);color:var(--v);}
+.td{background:rgba(62,207,142,.15);color:var(--d);}
+.tm{background:rgba(240,192,64,.15);color:var(--acc);}
+
+/* CARDS */
+.card{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:16px;margin-bottom:12px;}
+.ctitle{font-family:var(--fh);font-size:12px;font-weight:700;margin-bottom:10px;}
+
+/* DASHBOARD GRID */
+.dg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+.sc{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:14px 16px;position:relative;overflow:hidden;}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.sc.q::before{background:var(--q)}.sc.v::before{background:var(--v)}.sc.d::before{background:var(--d)}.sc.a::before{background:var(--acc)}.sc.b::before{background:var(--ac2)}.sc.c::before{background:var(--red)}
+.slb{font-size:9px;color:var(--tx3);text-transform:uppercase;letter-spacing:.8px;}
+.sval{font-family:var(--fh);font-size:26px;font-weight:800;margin:3px 0;}
+.ssub{font-size:11px;color:var(--tx2);}
+.pb{margin-top:7px;}.pbb{height:3px;background:var(--sur2);border-radius:99px;overflow:hidden;}
+.pbf{height:100%;border-radius:99px;transition:width .5s ease;}
+
+/* SCORE CHART */
+.sch{display:flex;align-items:flex-end;gap:5px;height:80px;padding:4px 0 0;}
+.sbw{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.sbar{width:100%;border-radius:3px 3px 0 0;min-height:2px;transition:height .4s ease;}
+.sbl{font-family:var(--fm);font-size:8px;color:var(--tx3);}
+.sbv{font-family:var(--fm);font-size:9px;color:var(--acc);}
+
+/* WEEK TABS */
+.wtabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px;}
+.wt{padding:4px 10px;border-radius:99px;border:1px solid var(--bdr);background:var(--sur);color:var(--tx2);font-size:10px;cursor:pointer;font-family:var(--fm);transition:all .15s;}
+.wt:hover{border-color:var(--acc);color:var(--acc);}
+.wt.active{background:var(--acc);color:#000;border-color:var(--acc);font-weight:700;}
+.wt.done{background:var(--sur2);border-color:var(--ac3);color:var(--ac3);}
+.wdone-btn{padding:4px 12px;border-radius:99px;border:1px solid var(--bdr);background:var(--sur2);color:var(--tx2);font-size:10px;font-weight:600;cursor:pointer;transition:all .15s;}
+.wdone-btn:hover{border-color:var(--ac3);color:var(--ac3);}
+.wdone-btn.on{background:rgba(62,207,142,.15);border-color:var(--ac3);color:var(--ac3);}
+
+/* DAY ROWS */
+.drow{padding:12px 0;border-bottom:1px solid var(--bdr);}
+.drow:last-child{border-bottom:none;}
+.dhdr{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.dname{font-family:var(--fh);font-size:12px;font-weight:700;}
+.ddate{font-family:var(--fm);font-size:10px;color:var(--tx3);}
+.dhrs{font-size:9px;color:var(--acc);background:rgba(240,192,64,.1);padding:2px 7px;border-radius:99px;}
+
+/* TASK CARDS */
+.tc{background:var(--sur2);border:1px solid var(--bdr);border-radius:var(--rs);margin-bottom:6px;overflow:hidden;}
+.tc.dn{opacity:.5;}
+.tt{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;cursor:pointer;}
+.tck{width:15px;height:15px;border-radius:3px;border:1.5px solid var(--bdr);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;font-size:8px;transition:all .15s;}
+.tc.dn .tck{background:var(--ac3);border-color:var(--ac3);}
+.tnm{font-size:12px;font-weight:500;color:var(--txt);}
+.tmt{display:flex;align-items:center;gap:5px;margin-top:3px;flex-wrap:wrap;}
+.tex{margin-left:auto;background:none;border:none;color:var(--tx3);cursor:pointer;font-size:10px;padding:2px;transition:color .15s;flex-shrink:0;white-space:nowrap;}
+.tex:hover{color:var(--ac2);}
+.tpanel{display:none;border-top:1px solid var(--bdr);padding:12px 12px 12px 37px;background:var(--bg);}
+.tpanel.op{display:block;}
+
+/* PANEL INTERNALS */
+.psec{margin-bottom:12px;}
+.pst{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--tx3);margin-bottom:7px;display:flex;align-items:center;gap:5px;}
+.pst::after{content:'';flex:1;height:1px;background:var(--bdr);}
+.rl{display:flex;align-items:center;gap:8px;padding:7px 9px;background:var(--sur2);border-radius:var(--rs);margin-bottom:4px;text-decoration:none;color:var(--txt);transition:all .15s;border:1px solid transparent;}
+.rl:hover{border-color:var(--ac2);color:var(--ac2);}
+.ri{font-size:12px;flex-shrink:0;}
+.rlb{font-size:11px;font-weight:500;}
+.rls{font-size:9px;color:var(--tx3);}
+.sq{background:var(--sur2);border-left:3px solid var(--ac2);border-radius:0 var(--rs) var(--rs) 0;padding:9px 11px;margin-bottom:5px;font-size:11px;line-height:1.7;}
+.sq .qt{color:var(--txt);margin-bottom:5px;}
+.sq .qo{color:var(--tx2);font-size:10px;}
+.sq .qa{color:var(--ac3);font-size:10px;margin-top:5px;font-family:var(--fm);}
+.na{width:100%;background:var(--sur2);border:1px solid var(--bdr);border-radius:var(--rs);color:var(--txt);font-family:var(--fb);font-size:11px;padding:8px;resize:vertical;min-height:55px;outline:none;transition:border-color .15s;}
+.na:focus{border-color:var(--ac2);}
+.na::placeholder{color:var(--tx3);}
+.sbtn{background:var(--acc);color:#000;border:none;border-radius:var(--rs);padding:5px 12px;font-weight:700;font-size:10px;cursor:pointer;margin-top:5px;transition:opacity .15s;}
+.sbtn:hover{opacity:.85;}.sbtn.ok{background:var(--ac3);}
+.alr{display:flex;gap:5px;margin-top:5px;}
+.alr input{flex:1;background:var(--sur2);border:1px solid var(--bdr);border-radius:var(--rs);color:var(--txt);padding:5px 8px;font-size:10px;outline:none;transition:border-color .15s;}
+.alr input:focus{border-color:var(--ac2);}
+.alr button{background:var(--sur3);border:1px solid var(--bdr);border-radius:var(--rs);color:var(--tx2);padding:5px 10px;font-size:10px;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.alr button:hover{border-color:var(--ac2);color:var(--ac2);}
+.ul{display:flex;align-items:center;gap:6px;padding:5px 8px;background:var(--sur2);border-radius:var(--rs);margin-bottom:3px;font-size:10px;border:1px solid transparent;transition:all .15s;}
+.ul:hover{border-color:var(--ac2);}
+.ul a{color:var(--ac2);text-decoration:none;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.uldel{background:none;border:none;color:var(--tx3);cursor:pointer;font-size:11px;transition:color .1s;}
+.uldel:hover{color:var(--red);}
+.bmbtn{background:none;border:1px solid var(--bdr);border-radius:99px;color:var(--tx3);font-size:9px;padding:2px 8px;cursor:pointer;transition:all .15s;}
+.bmbtn:hover,.bmbtn.on{border-color:var(--acc);color:var(--acc);}
+
+/* CURRICULUM */
+.cur-section{margin-bottom:6px;}
+.cs-hdr{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);cursor:pointer;transition:all .15s;}
+.cs-hdr:hover{background:var(--sur2);}
+.cs-hdr.op{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-color:transparent;}
+.cs-hdr-l{display:flex;align-items:center;gap:8px;}
+.cs-hdr-l span{font-family:var(--fh);font-size:12px;font-weight:700;}
+.cs-body{display:none;background:var(--sur);border:1px solid var(--bdr);border-top:none;border-bottom-left-radius:var(--r);border-bottom-right-radius:var(--r);padding:2px 0;}
+.cs-body.op{display:block;}
+
+/* TOPIC ROW in curriculum */
+.trow{background:var(--sur2);border:1px solid var(--bdr);border-radius:var(--rs);margin:6px 10px;overflow:hidden;}
+.trow-hdr{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;transition:background .1s;}
+.trow-hdr:hover{background:var(--sur3);}
+.trow-num{font-family:var(--fm);font-size:9px;color:var(--tx3);width:20px;flex-shrink:0;}
+.trow-name{font-size:12px;font-weight:600;color:var(--txt);flex:1;}
+.trow-wk{font-size:9px;color:var(--tx3);font-family:var(--fm);margin-right:6px;}
+.tst-btn{padding:2px 8px;border-radius:99px;font-size:9px;font-weight:600;border:none;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.s-ns{background:var(--sur3);color:var(--tx3);}
+.s-ip{background:rgba(240,192,64,.15);color:var(--acc);}
+.s-dn{background:rgba(62,207,142,.15);color:var(--ac3);}
+.tbm{background:none;border:none;color:var(--tx3);cursor:pointer;font-size:12px;padding:1px 3px;transition:color .15s;}
+.tbm.on{color:var(--acc);}
+.trow-body{display:none;padding:12px 14px;border-top:1px solid var(--bdr);background:var(--bg);}
+.trow-body.op{display:block;}
+.tdesc{font-size:11px;color:var(--tx2);line-height:1.7;margin-bottom:10px;}
+.why{background:rgba(240,192,64,.07);border:1px solid rgba(240,192,64,.2);border-radius:6px;padding:8px 10px;margin-bottom:10px;font-size:11px;color:var(--acc);}
+.qtypes{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px;}
+.qt-tag{font-size:10px;padding:2px 8px;border-radius:99px;border:1px solid var(--bdr);color:var(--tx2);}
+.diff{display:flex;gap:3px;align-items:center;margin-bottom:10px;}
+.dp{width:14px;height:5px;border-radius:2px;background:var(--sur3);}
+.dp.b{background:var(--ac3)}.dp.m{background:var(--acc)}.dp.h{background:var(--red)}
+.dlbl{font-size:10px;color:var(--tx3);margin-left:3px;}
+
+/* SUMMARY TABLE */
+.stbl{width:100%;border-collapse:collapse;font-size:11px;}
+.stbl th{background:var(--sur2);color:var(--tx2);font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:8px 10px;text-align:left;border-bottom:1px solid var(--bdr);position:sticky;top:0;}
+.stbl td{padding:7px 10px;border-bottom:1px solid var(--bdr);color:var(--txt);vertical-align:middle;}
+.stbl tr:last-child td{border-bottom:none;}
+.stbl tr:hover td{background:var(--sur2);}
+.tbl-wrap{overflow-x:auto;background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);}
+
+/* FORMULA TRACKER */
+.fcats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
+.fcat{padding:5px 13px;border-radius:99px;border:1px solid var(--bdr);background:var(--sur);color:var(--tx2);font-size:11px;cursor:pointer;transition:all .15s;}
+.fcat:hover{border-color:var(--ac2);}
+.fcat.active{background:var(--ac2);color:#fff;border-color:var(--ac2);}
+.fcard{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:14px 16px;margin-bottom:8px;position:relative;}
+.fcard-name{font-family:var(--fh);font-size:13px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;}
+.fcard-formula{background:var(--sur2);border-radius:var(--rs);padding:8px 12px;font-family:var(--fm);font-size:13px;color:var(--acc);margin-bottom:8px;border:1px solid var(--bdr);}
+.fcard-note{font-size:11px;color:var(--tx2);line-height:1.6;}
+.fcard-sec{font-size:9px;color:var(--tx3);}
+.fdel{background:none;border:none;color:var(--tx3);cursor:pointer;font-size:14px;transition:color .1s;}
+.fdel:hover{color:var(--red);}
+.fadd-form{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:16px;margin-bottom:16px;}
+.fadd-form input,.fadd-form select,.fadd-form textarea{width:100%;background:var(--sur2);border:1px solid var(--bdr);border-radius:var(--rs);color:var(--txt);padding:7px 10px;font-size:12px;outline:none;font-family:var(--fb);transition:border-color .15s;margin-bottom:8px;}
+.fadd-form input:focus,.fadd-form select:focus,.fadd-form textarea:focus{border-color:var(--ac2);}
+.fadd-form select{background:var(--sur2);}
+
+/* MOCK */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;}
+.mcard{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:13px;}
+.mnm{font-family:var(--fm);font-size:9px;color:var(--tx3);}
+.mwk{font-family:var(--fh);font-size:14px;font-weight:700;margin:2px 0;}
+.mdt{font-size:10px;color:var(--tx2);margin-bottom:8px;}
+.msi{width:70px;background:var(--sur2);border:1px solid var(--bdr);border-radius:5px;color:var(--txt);padding:4px 6px;font-family:var(--fm);font-size:12px;outline:none;transition:border-color .15s;}
+.msi:focus{border-color:var(--acc);}
+.msave{width:100%;background:var(--sur2);border:1px solid var(--bdr);border-radius:5px;color:var(--tx2);padding:5px;font-size:10px;cursor:pointer;transition:all .15s;margin-top:3px;}
+.msave:hover{border-color:var(--ac3);color:var(--ac3);}
+.mrec{font-family:var(--fh);font-size:20px;font-weight:800;color:var(--acc);}
+
+/* NOTES/BM */
+.stabs{display:flex;gap:6px;margin-bottom:14px;}
+.stab{padding:5px 14px;border-radius:99px;border:1px solid var(--bdr);background:var(--sur);color:var(--tx2);font-size:11px;cursor:pointer;transition:all .15s;}
+.stab:hover{border-color:var(--ac2);}
+.stab.active{background:var(--ac2);color:#fff;border-color:var(--ac2);}
+.ni-card{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:11px 14px;margin-bottom:7px;cursor:pointer;transition:border-color .15s;}
+.ni-card:hover{border-color:var(--ac2);}
+.ni-nm{font-weight:600;font-size:12px;margin-bottom:4px;}
+.ni-ct{font-size:11px;color:var(--tx2);line-height:1.6;}
+.empty{text-align:center;padding:36px;color:var(--tx3);font-size:12px;}
+
+/* Filter bar */
+.fbar{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;}
+.fb{padding:4px 11px;border-radius:99px;border:1px solid var(--bdr);background:var(--sur);color:var(--tx2);font-size:10px;cursor:pointer;transition:all .15s;}
+.fb:hover{border-color:var(--ac2);}
+.fb.active{background:var(--sur2);border-color:var(--acc);color:var(--acc);}
+
+.sbar-row{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+.sbar-row input{flex:1;background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rs);color:var(--txt);padding:7px 12px;font-size:12px;outline:none;transition:border-color .15s;}
+.sbar-row input:focus{border-color:var(--ac2);}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<nav class="sb">
+  <div class="logo"><h1>⚡ GMAT Planner</h1><p>Focus Edition · ISB 665+ Track</p></div>
+  <div class="score-box">
+    <div class="lbl">Target Score</div>
+    <div class="tgt">665–675</div>
+    <div class="sch">🎯 ISB Hyderabad</div>
+  </div>
+  <div class="ns">
+    <div class="nsl">Overview</div>
+    <div class="ni active" onclick="go('dashboard')"><span class="ic">📊</span>Dashboard</div>
+    <div class="ni" onclick="go('planner')"><span class="ic">📅</span>Study Planner</div>
+    <div class="ni" onclick="go('mocks')"><span class="ic">🧪</span>Mock Tests</div>
+  </div>
+  <div class="ns">
+    <div class="nsl">Curriculum</div>
+    <div class="ni" onclick="go('curriculum')"><span class="ic">📚</span>All Topics</div>
+    <div class="ni" onclick="go('summary')"><span class="ic">🗺️</span>Topic Map</div>
+  </div>
+  <div class="ns">
+    <div class="nsl">My Space</div>
+    <div class="ni" onclick="go('formulas')"><span class="ic">🔢</span>Formula Tracker</div>
+    <div class="ni" onclick="go('notes')"><span class="ic">📝</span>Notes & Bookmarks</div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- DASHBOARD -->
+<div id="pg-dashboard" class="pg active">
+  <div class="ph"><h2>Dashboard</h2><p>Starting May 12 · Target exam ~Aug 11 · 13 weeks · 1 hr weekdays, 3 hrs each weekend day</p></div>
+  <div class="dg">
+    <div class="sc a"><div class="slb">Topics Done</div><div class="sval" id="st-tot">0%</div><div class="ssub" id="st-tot-s">0 of 42</div><div class="pb"><div class="pbb"><div class="pbf" id="pb-tot" style="width:0%;background:var(--acc)"></div></div></div></div>
+    <div class="sc q"><div class="slb">Quantitative</div><div class="sval" id="st-q">0%</div><div class="ssub">18 topics · PS only</div><div class="pb"><div class="pbb"><div class="pbf" id="pb-q" style="width:0%;background:var(--q)"></div></div></div></div>
+    <div class="sc v"><div class="slb">Verbal</div><div class="sval" id="st-v">0%</div><div class="ssub">12 topics · CR + RC</div><div class="pb"><div class="pbb"><div class="pbf" id="pb-v" style="width:0%;background:var(--v)"></div></div></div></div>
+    <div class="sc d"><div class="slb">Data Insights</div><div class="sval" id="st-d">0%</div><div class="ssub">12 topics · DS+TPA+MSR+GI+TA</div><div class="pb"><div class="pbb"><div class="pbf" id="pb-d" style="width:0%;background:var(--d)"></div></div></div></div>
+    <div class="sc b"><div class="slb">Days to Exam</div><div class="sval" id="st-days">91</div><div class="ssub">~Aug 11, 2025</div></div>
+    <div class="sc c"><div class="slb">Mocks Taken</div><div class="sval" id="st-mocks">0/6</div><div class="ssub" id="st-mocks-s">No scores yet</div></div>
+  </div>
+  <div class="card"><div class="ctitle">📈 Mock Score Progression</div><div class="sch" id="score-chart"></div></div>
+  <div class="card"><div class="ctitle">📋 Week 1 Focus (May 12–18)</div><div id="wk1-preview"></div></div>
+</div>
+
+<!-- PLANNER -->
+<div id="pg-planner" class="pg">
+  <div class="ph"><h2>Study Planner</h2><p>Click any task card to expand — resources, sample question, notes & bookmarks all inline</p></div>
+  <div class="wtabs" id="wtabs"></div>
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <div class="ctitle" id="wk-title" style="margin-bottom:0">Week 1</div>
+      <button class="wdone-btn" id="wdone-btn" onclick="toggleWkDone()">Mark Week Done</button>
+    </div>
+    <div id="wk-body"></div>
+  </div>
+</div>
+
+<!-- MOCKS -->
+<div id="pg-mocks" class="pg">
+  <div class="ph"><h2>Mock Tests</h2><p>6 mocks scheduled · Record scores to track progress</p></div>
+  <div class="card" style="margin-bottom:16px;">
+    <div class="ctitle">📌 Free Official Mock Resources</div>
+    <a class="rl" href="https://www.mba.com/exams/gmat-focus/prepare/free-gmat-focus-official-prep" target="_blank"><span class="ri">🎓</span><div><div class="rlb">GMAC Official Free Practice Exams (2 free)</div><div class="rls">mba.com · Most accurate scoring — start here</div></div></a>
+    <a class="rl" href="https://www.manhattanprep.com/gmat/free-gmat-practice-test/" target="_blank"><span class="ri">🗽</span><div><div class="rlb">Manhattan Prep Free Full GMAT Mock</div><div class="rls">manhattanprep.com · Good adaptive scoring</div></div></a>
+    <a class="rl" href="https://gmatclub.com/forum/gmat-club-tests-2-free-full-length-gmat-tests-for-all-117553.html" target="_blank"><span class="ri">💬</span><div><div class="rlb">GMAT Club Tests (2 free)</div><div class="rls">gmatclub.com · Harder than real exam, builds stamina</div></div></a>
+    <a class="rl" href="https://www.targettestprep.com/gmat-practice-test/" target="_blank"><span class="ri">🎯</span><div><div class="rlb">Target Test Prep Free Mock</div><div class="rls">targettestprep.com · Strong Quant analytics</div></div></a>
+  </div>
+  <div class="mgrid" id="mock-grid"></div>
+</div>
+
+<!-- CURRICULUM — unified, synced with planner -->
+<div id="pg-curriculum" class="pg">
+  <div class="ph"><h2>All Topics — Curriculum</h2><p>Every topic from beginner to advanced · synced with Study Planner weeks · click any topic to expand details, resources, notes</p></div>
+  <div class="fbar" id="cur-filter">
+    <div class="fb active" onclick="setCurFilter('all',this)">All</div>
+    <div class="fb" onclick="setCurFilter('quant',this)">🔢 Quantitative</div>
+    <div class="fb" onclick="setCurFilter('verbal',this)">📖 Verbal</div>
+    <div class="fb" onclick="setCurFilter('di',this)">📈 Data Insights</div>
+  </div>
+  <div id="cur-body"></div>
+</div>
+
+<!-- SUMMARY / TOPIC MAP -->
+<div id="pg-summary" class="pg">
+  <div class="ph"><h2>Topic Map</h2><p>All 42 topics · what section, what week, difficulty, question types at a glance</p></div>
+  <div class="fbar" id="sum-filter">
+    <div class="fb active" onclick="setSumFilter('all',this)">All</div>
+    <div class="fb" onclick="setSumFilter('quant',this)">🔢 Quant</div>
+    <div class="fb" onclick="setSumFilter('verbal',this)">📖 Verbal</div>
+    <div class="fb" onclick="setSumFilter('di',this)">📈 DI</div>
+  </div>
+  <div class="tbl-wrap"><table class="stbl" id="sum-tbl">
+    <thead><tr><th>#</th><th>Topic</th><th>Section</th><th>Week</th><th>Difficulty</th><th>Question Types</th><th>Status</th></tr></thead>
+    <tbody id="sum-body"></tbody>
+  </table></div>
+</div>
+
+<!-- FORMULA TRACKER -->
+<div id="pg-formulas" class="pg">
+  <div class="ph"><h2>Formula Tracker</h2><p>Add, organise and review all formulas you're learning</p></div>
+  <div class="fadd-form">
+    <div class="ctitle">➕ Add a Formula</div>
+    <input type="text" id="f-name" placeholder="Formula name (e.g. Compound Interest)">
+    <input type="text" id="f-formula" placeholder="Formula (e.g. A = P(1 + r/n)^nt)">
+    <textarea id="f-note" rows="2" placeholder="Notes / when to use / example..."></textarea>
+    <select id="f-cat">
+      <option value="quant-arith">Quant — Arithmetic</option>
+      <option value="quant-alg">Quant — Algebra</option>
+      <option value="quant-geo">Quant — Geometry</option>
+      <option value="quant-word">Quant — Word Problems</option>
+      <option value="quant-stat">Quant — Statistics</option>
+      <option value="di">Data Insights</option>
+      <option value="verbal">Verbal</option>
+      <option value="other">Other</option>
+    </select>
+    <button class="sbtn" onclick="addFormula()">Save Formula</button>
+  </div>
+  <div class="fcats" id="f-cats">
+    <div class="fcat active" onclick="setFCat('all',this)">All</div>
+    <div class="fcat" onclick="setFCat('quant-arith',this)">Arithmetic</div>
+    <div class="fcat" onclick="setFCat('quant-alg',this)">Algebra</div>
+    <div class="fcat" onclick="setFCat('quant-geo',this)">Geometry</div>
+    <div class="fcat" onclick="setFCat('quant-word',this)">Word Problems</div>
+    <div class="fcat" onclick="setFCat('quant-stat',this)">Statistics</div>
+    <div class="fcat" onclick="setFCat('di',this)">Data Insights</div>
+    <div class="fcat" onclick="setFCat('verbal',this)">Verbal</div>
+  </div>
+  <div id="f-list"></div>
+</div>
+
+<!-- NOTES & BOOKMARKS -->
+<div id="pg-notes" class="pg">
+  <div class="ph"><h2>Notes & Bookmarks</h2></div>
+  <div class="stabs">
+    <div class="stab active" onclick="switchNB('notes',this)">📝 My Notes</div>
+    <div class="stab" onclick="switchNB('bm',this)">🔖 Bookmarks</div>
+  </div>
+  <div id="nb-notes">
+    <div class="sbar-row"><input type="text" id="notes-search" placeholder="Search notes..." oninput="renderNotes()"></div>
+    <div id="notes-list"></div>
+  </div>
+  <div id="nb-bm" style="display:none;"><div id="bm-list"></div></div>
+</div>
+
+</main>
+</div>
+
+<script>
+// ============================================================
+// TOPIC DATABASE — ALL 42 TOPICS, WEEKS SYNCED W/ PLANNER
+// ============================================================
+const T = {
+  // QUANT (week 1–9)
+  q1:{id:'q1',s:'quant',name:'Number Properties & Integers',wk:1,dif:1,
+    desc:'Covers odd/even rules, integer operations, factors, multiples, GCD, LCM. The starting point for all quantitative reasoning.',
+    why:'Almost every 700+ Quant question has a number-property trap. Master this first.',
+    qtypes:['Divisibility rules','GCD & LCM','Odd/Even properties','Properties of 0 and 1','Number line & integers'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja — Number Properties (start here)',s:'YouTube · Free · ~40 min · Best intro',u:'https://www.youtube.com/watch?v=FHn2K1g2OZQQ&list=PLchBiCqT_nNPFbZQ2GZ6eLYZ6C7ERDFfr'},
+      {i:'▶️',l:'Magoosh — Number Properties Overview',s:'YouTube · Free · Concise refresher',u:'https://www.youtube.com/watch?v=wFtBnD05tEk'},
+      {i:'💬',l:'GMAT Club — Number Theory Guide (Free PDF)',s:'gmatclub.com · Best written reference',u:'https://gmatclub.com/forum/gmat-math-book-87673.html'},
+      {i:'🎯',l:'Target Test Prep — Number Properties Chapter',s:'targettestprep.com · Free trial · Most thorough',u:'https://www.targettestprep.com/'},
+    ],
+    sample:{q:'If n is a positive integer and n² is divisible by 72, what is the largest positive integer that must divide n?',o:'A) 6  B) 12  C) 24  D) 36  E) 72',a:'B (12). 72=2³×3². For n² to contain these, n must have 2²×3 = 12 as a factor.'}},
+  q2:{id:'q2',s:'quant',name:'Fractions, Decimals & Percentages',wk:1,dif:1,
+    desc:'Fraction operations, decimals, percent conversions, % increase/decrease, compound percentage. Embedded in nearly every word problem.',
+    why:'Percent change and fraction traps appear in ~4–5 questions per exam.',
+    qtypes:['Fraction operations','% increase & decrease','% of % calculations','Decimal/fraction conversion','Compound percent'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja — Fractions & Decimals',s:'YouTube · Free · Fundamentals',u:'https://www.youtube.com/watch?v=9HOqwpwJhJ8&list=PLchBiCqT_nNPFbZQ2GZ6eLYZ6C7ERDFfr'},
+      {i:'▶️',l:'Magoosh — Percent Problems GMAT',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=wFtBnD05tEk'},
+      {i:'💬',l:'GMAT Club — Fractions/Decimals tag',s:'gmatclub.com · 200+ official problems',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=62'},
+    ],
+    sample:{q:'A store marks up an item by 40% then discounts 20%. The final price is what % of original?',o:'A) 100%  B) 108%  C) 112%  D) 115%  E) 120%',a:'C (112%). 1.4 × 0.8 = 1.12 = 112%.'}},
+  q3:{id:'q3',s:'quant',name:'Ratios & Proportions',wk:2,dif:1,
+    desc:'Part:part vs part:whole ratios, proportional change, cross-multiplication, scale problems, and mixture ratios.',
+    why:'Ratio logic underlies mixture, work, and speed problems — learning it standalone makes those harder topics easier.',
+    qtypes:['Part:part ratio','Part:whole ratio','Cross multiplication','Proportional change','Mixture ratios'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja — Ratios',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=FHn2K1g2OZQQ&list=PLchBiCqT_nNPFbZQ2GZ6eLYZ6C7ERDFfr'},
+      {i:'▶️',l:'Magoosh — Ratios & Proportions',s:'YouTube · Free · 12 min',u:'https://www.youtube.com/watch?v=wFtBnD05tEk'},
+      {i:'💬',l:'GMAT Club — Ratios Problem Set',s:'gmatclub.com · Official practice',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=62'},
+    ],
+    sample:{q:'Red to blue marbles = 2:3. Add 5 red → ratio becomes 1:1. How many blue?',o:'A) 9  B) 12  C) 15  D) 18  E) 21',a:'C (15). 2k+5=3k → k=5. Blue=15.'}},
+  q4:{id:'q4',s:'quant',name:'Exponents & Roots',wk:2,dif:2,
+    desc:'Product/quotient/power-of-power rules, negative and fractional exponents, simplifying radicals, exponential equations.',
+    why:'Exponent rules appear in ~4 questions and are embedded in many algebraic problems.',
+    qtypes:['Product/quotient rules','Negative exponents','Fractional exponents','Simplifying radicals','Exponential equations'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja — Exponents & Roots',s:'YouTube · Free · Thorough',u:'https://www.youtube.com/watch?v=FHn2K1g2OZQQ&list=PLchBiCqT_nNPFbZQ2GZ6eLYZ6C7ERDFfr'},
+      {i:'▶️',l:'Khan Academy — Exponent Rules',s:'YouTube · Free · Very visual',u:'https://www.youtube.com/watch?v=X6zD3SoN6iQ'},
+      {i:'💬',l:'GMAT Club — Exponents Tag',s:'gmatclub.com · Sorted by difficulty',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=63'},
+    ],
+    sample:{q:'If 2^(x+2) = 2^(3x−3), what is x?',o:'A) 1  B) 2  C) 2.5  D) 3  E) 5',a:'C (2.5). x+2 = 3x−3 → 5=2x → x=2.5.'}},
+  q5:{id:'q5',s:'quant',name:'Prime Numbers & Divisibility',wk:2,dif:1,
+    desc:'Prime factorization, divisibility rules for 2/3/4/5/6/9/10, LCM/GCD via prime factorization, number of factors formula.',
+    why:'Prime factorization is the key tool for LCM/GCD problems and many 700+ number theory questions.',
+    qtypes:['Prime factorization','Divisibility rules (2,3,4,5,6,9)','Number of factors formula','LCM via primes','GCD via primes'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja — Divisibility & Primes',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=FHn2K1g2OZQQ&list=PLchBiCqT_nNPFbZQ2GZ6eLYZ6C7ERDFfr'},
+      {i:'📖',l:'GMAT Club Math Book — Number Theory (Free PDF)',s:'gmatclub.com · Best reference',u:'https://gmatclub.com/forum/gmat-math-book-87673.html'},
+      {i:'💬',l:'GMAT Club — Divisibility Rules Guide',s:'gmatclub.com · With examples',u:'https://gmatclub.com/forum/divisibility-rules-and-number-theory-for-gmat-138619.html'},
+    ],
+    sample:{q:'How many factors does 360 have?',o:'A) 12  B) 16  C) 20  D) 24  E) 30',a:'D (24). 360=2³×3²×5¹ → (3+1)(2+1)(1+1)=24 factors.'}},
+  q6:{id:'q6',s:'quant',name:'Linear Equations & Inequalities',wk:3,dif:1,
+    desc:'Single/two-variable linear equations, systems of equations (substitution & elimination), linear inequalities including sign-flipping rules.',
+    why:'Systems of equations appear in 3–4 questions. This bridges arithmetic and algebra.',
+    qtypes:['Single-variable equations','Systems of 2 equations','Inequality rules','Absolute value inequalities','Word problem translation'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja — Algebra Fundamentals',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=FHn2K1g2OZQQ&list=PLchBiCqT_nNPFbZQ2GZ6eLYZ6C7ERDFfr'},
+      {i:'▶️',l:'Magoosh — Inequalities on the GMAT',s:'YouTube · Free · 10 min',u:'https://www.youtube.com/watch?v=wFtBnD05tEk'},
+      {i:'💬',l:'GMAT Club — Algebra Tag',s:'gmatclub.com · Practice problems',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=65'},
+    ],
+    sample:{q:'3x + 2y = 12 and x – y = 1. What is x+y?',o:'A) 3  B) 4  C) 5  D) 6  E) 7',a:'x=y+1 → 3(y+1)+2y=12 → y=9/5; x=14/5. x+y=23/5≈4.6. Use official problems for integer answers.'}},
+  q7:{id:'q7',s:'quant',name:'Quadratic Equations',wk:3,dif:2,
+    desc:'Factoring quadratics, difference of squares, sum/product of roots, FOIL, special forms. Appears in 2–3 Quant questions.',
+    why:'Quadratics are common at 600–700 level. Knowing the patterns (a²−b²=(a+b)(a−b)) saves time.',
+    qtypes:['Factoring ax²+bx+c','Difference of squares','Sum & product of roots','FOIL expansion','Quadratic word problems'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja — Quadratics',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=FHn2K1g2OZQQ&list=PLchBiCqT_nNPFbZQ2GZ6eLYZ6C7ERDFfr'},
+      {i:'▶️',l:'Khan Academy — Factoring Quadratics',s:'YouTube · Free · Step by step',u:'https://www.youtube.com/watch?v=eF6zYNzlZKQ'},
+      {i:'💬',l:'GMAT Club — Quadratic Tag',s:'gmatclub.com',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=66'},
+    ],
+    sample:{q:'x² − 5x + 6 = 0. What are the values of x?',o:'A) 1,6  B) 2,3  C) −2,−3  D) −1,6  E) 1,−6',a:'B (2,3). (x−2)(x−3)=0.'}},
+  q8:{id:'q8',s:'quant',name:'Functions & Sequences',wk:4,dif:2,
+    desc:'Function notation f(x), composition f(g(x)), arithmetic sequences (nth term, sum), geometric sequences, recursive definitions.',
+    why:'Functions questions are often medium difficulty but confuse beginners due to notation.',
+    qtypes:['f(x) evaluation','Composite functions','Arithmetic sequence nth term','Geometric sequence','Sum of n terms'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja — Functions',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=FHn2K1g2OZQQ&list=PLchBiCqT_nNPFbZQ2GZ6eLYZ6C7ERDFfr'},
+      {i:'▶️',l:'Magoosh — Sequences on the GMAT',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=wFtBnD05tEk'},
+      {i:'💬',l:'GMAT Club — Functions Tag',s:'gmatclub.com',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=67'},
+    ],
+    sample:{q:'f(x)=3x−1. What is f(f(2))?',o:'A) 5  B) 10  C) 13  D) 14  E) 15',a:'D (14). f(2)=5. f(5)=14.'}},
+  q9:{id:'q9',s:'quant',name:'Absolute Value',wk:4,dif:2,
+    desc:'Definition of |x|, solving |x|=k and |x|<k / |x|>k equations/inequalities, distance interpretation on number line.',
+    why:'Absolute value traps are common at 650–700 level. Easy to rush and get wrong.',
+    qtypes:['|x|=k equations','|x|<k inequalities','|x|>k inequalities','Distance on number line','Combined with algebra'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja — Absolute Value',s:'YouTube · Free · Essential',u:'https://www.youtube.com/watch?v=FHn2K1g2OZQQ&list=PLchBiCqT_nNPFbZQ2GZ6eLYZ6C7ERDFfr'},
+      {i:'💬',l:'GMAT Club — Absolute Value Tag',s:'gmatclub.com · Sorted by difficulty',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=68'},
+    ],
+    sample:{q:'How many integers satisfy |x − 3| < 4?',o:'A) 5  B) 6  C) 7  D) 8  E) 9',a:'C (7). −1<x<7 → integers 0,1,2,3,4,5,6 = 7.'}},
+  q10:{id:'q10',s:'quant',name:'Lines, Angles & Triangles',wk:5,dif:2,
+    desc:'Parallel lines, transversals, angle relationships, triangle angle sum, exterior angle, Pythagorean theorem, 30-60-90 and 45-45-90 triangles, similar triangles.',
+    why:'Special triangles (3-4-5, 5-12-13, 30-60-90) are extremely common shortcuts. Memorise them.',
+    qtypes:['Angle relationships (parallel lines)','Triangle angle sum','Pythagorean theorem','30-60-90 special triangle','45-45-90 special triangle','Similar triangles'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja — Triangles & Geometry',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=FHn2K1g2OZQQ&list=PLchBiCqT_nNPFbZQ2GZ6eLYZ6C7ERDFfr'},
+      {i:'▶️',l:'Khan Academy — Special Right Triangles',s:'YouTube · Free · Very visual',u:'https://www.youtube.com/watch?v=Qwet4cOmBR8'},
+      {i:'💬',l:'GMAT Club — Triangles Tag',s:'gmatclub.com',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=70'},
+    ],
+    sample:{q:'A right triangle has legs 5 and 12. What is the hypotenuse?',o:'A) 11  B) 12  C) 13  D) 14  E) 15',a:'C (13). Classic 5-12-13 triple.'}},
+  q11:{id:'q11',s:'quant',name:'Circles, Polygons & Area',wk:5,dif:2,
+    desc:'Circle area/circumference, arc length, sector area, inscribed angles, quadrilateral area, polygon angle sums.',
+    why:'Circles appear in 1–2 questions per exam. The sector area formula is the most tested.',
+    qtypes:['Circle area & circumference','Arc length & sector area','Inscribed angles','Polygon area formulas','Interior angle sum'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja — Circles & Polygons',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=FHn2K1g2OZQQ&list=PLchBiCqT_nNPFbZQ2GZ6eLYZ6C7ERDFfr'},
+      {i:'💬',l:'GMAT Club — Circles Tag',s:'gmatclub.com · Official practice',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=71'},
+    ],
+    sample:{q:'Circle has area 25π. What is its circumference?',o:'A) 5π  B) 8π  C) 10π  D) 15π  E) 25π',a:'C (10π). r²=25 → r=5. C=2πr=10π.'}},
+  q12:{id:'q12',s:'quant',name:'Coordinate Geometry',wk:6,dif:2,
+    desc:'Cartesian plane, slope formula, distance formula, midpoint, y=mx+b, parallel (equal slopes) and perpendicular (negative reciprocal slopes) lines.',
+    why:'Coordinate geometry questions are usually straightforward if you know all formulas cold.',
+    qtypes:['Slope formula','Distance formula','Midpoint formula','Line equation y=mx+b','Parallel & perpendicular slopes'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja — Coordinate Geometry',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=FHn2K1g2OZQQ&list=PLchBiCqT_nNPFbZQ2GZ6eLYZ6C7ERDFfr'},
+      {i:'💬',l:'GMAT Club — Coordinate Geometry Tag',s:'gmatclub.com',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=72'},
+    ],
+    sample:{q:'Slope of line through (2,5) and (6,13)?',o:'A) 1  B) 1.5  C) 2  D) 2.5  E) 3',a:'C (2). (13−5)/(6−2)=8/4=2.'}},
+  q13:{id:'q13',s:'quant',name:'3D Geometry & Volume',wk:6,dif:2,
+    desc:'Volume and surface area of cubes, rectangular prisms, cylinders, cones, spheres. Box diagonal formula. Appears ~1 time per exam.',
+    why:'Usually 1 question per exam — learn the formulas, pick up a free point.',
+    qtypes:['Box volume & surface area','Cylinder volume','Cone volume','Sphere volume','Box diagonal'],
+    res:[
+      {i:'▶️',l:'Magoosh — 3D Geometry GMAT',s:'YouTube · Free · Concise',u:'https://www.youtube.com/watch?v=wFtBnD05tEk'},
+      {i:'💬',l:'GMAT Club — 3D Geometry Tag',s:'gmatclub.com',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=73'},
+    ],
+    sample:{q:'Cylinder radius 3, height 4. Volume?',o:'A) 24π  B) 30π  C) 36π  D) 42π  E) 48π',a:'C (36π). πr²h = π×9×4 = 36π.'}},
+  q14:{id:'q14',s:'quant',name:'Rate, Speed & Distance',wk:7,dif:3,
+    desc:'D=RT, average speed (harmonic mean trap), relative speed, meeting problems, round trips.',
+    why:'2–3 questions per exam. The average speed trap (NOT arithmetic mean) catches many test-takers at every level.',
+    qtypes:['D=RT problems','Average speed (harmonic mean)','Relative speed','Meeting point','Round trip'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja — Rate Problems',s:'YouTube · Free · Must watch',u:'https://www.youtube.com/watch?v=FHn2K1g2OZQQ&list=PLchBiCqT_nNPFbZQ2GZ6eLYZ6C7ERDFfr'},
+      {i:'▶️',l:'Magoosh — Rate Problems',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=wFtBnD05tEk'},
+      {i:'💬',l:'GMAT Club — Rate Problems Tag',s:'gmatclub.com · 150+ problems',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=78'},
+    ],
+    sample:{q:'Car travels 60mph for 2 hrs, then 90mph for 1 hr. Average speed?',o:'A) 70  B) 72  C) 75  D) 78  E) 80',a:'A (70 mph). Distance=120+90=210. Time=3 hrs. 210/3=70. NOT (60+90)/2!'}},
+  q15:{id:'q15',s:'quant',name:'Work & Mixtures',wk:7,dif:3,
+    desc:'Work rate (1/t formula), combined work, pipes filling/draining tanks, mixture concentrations, weighted averages.',
+    why:'Reliable 2 questions per exam. Work problems are notorious — the 1/t formula is essential.',
+    qtypes:['Combined work rate (1/t)','Pipe fill/drain','Mixture concentration','Weighted average','Alternating workers'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja — Work Rate Problems',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=FHn2K1g2OZQQ&list=PLchBiCqT_nNPFbZQ2GZ6eLYZ6C7ERDFfr'},
+      {i:'▶️',l:'Magoosh — Mixture Problems',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=wFtBnD05tEk'},
+      {i:'💬',l:'GMAT Club — Work/Rate Tag',s:'gmatclub.com',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=79'},
+    ],
+    sample:{q:'Alice finishes a job in 4 hrs, Bob in 6 hrs. How long together?',o:'A) 2h  B) 2.4h  C) 2.5h  D) 3h  E) 3.5h',a:'B (2.4h = 12/5 hrs). Rate=1/4+1/6=5/12. Time=12/5.'}},
+  q16:{id:'q16',s:'quant',name:'Permutations & Combinations',wk:8,dif:3,
+    desc:'Counting principle, nPr (order matters), nCr (order doesn\'t), circular arrangements, restrictions.',
+    why:'~2 questions per exam. High-payoff — students who haven\'t studied this get it wrong every time.',
+    qtypes:['Counting principle','nCr combinations','nPr permutations','With restrictions','Circular arrangements'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja — Counting Methods',s:'YouTube · Free · Best explanation',u:'https://www.youtube.com/watch?v=FHn2K1g2OZQQ&list=PLchBiCqT_nNPFbZQ2GZ6eLYZ6C7ERDFfr'},
+      {i:'▶️',l:'Magoosh — Combinations vs Permutations',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=wFtBnD05tEk'},
+      {i:'💬',l:'GMAT Club — Combinations Tag',s:'gmatclub.com',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=83'},
+    ],
+    sample:{q:'5 people in a row, 2 specific people must be adjacent. How many arrangements?',o:'A) 24  B) 36  C) 48  D) 60  E) 120',a:'C (48). Treat pair as block → 4 units → 4!=24. Pair can swap → 24×2=48.'}},
+  q17:{id:'q17',s:'quant',name:'Probability',wk:8,dif:3,
+    desc:'Basic probability, complement rule (1−P), AND/OR rules, independent vs dependent events, conditional probability.',
+    why:'~2 questions per exam. The complement rule (1 − P) is the fastest method for complex questions.',
+    qtypes:['P(A) basic','Complement rule 1−P','AND rule (independent)','OR rule (addition)','Conditional probability'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja — Probability',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=FHn2K1g2OZQQ&list=PLchBiCqT_nNPFbZQ2GZ6eLYZ6C7ERDFfr'},
+      {i:'▶️',l:'Magoosh — GMAT Probability',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=wFtBnD05tEk'},
+      {i:'💬',l:'GMAT Club — Probability Tag',s:'gmatclub.com',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=82'},
+    ],
+    sample:{q:'4 red, 6 blue balls. Draw 2 without replacement. P(both red)?',o:'A) 4/15  B) 2/15  C) 1/10  D) 1/6  E) 1/5',a:'B (2/15). (4/10)×(3/9)=12/90=2/15.'}},
+  q18:{id:'q18',s:'quant',name:'Statistics: Mean, Median, Mode, SD',wk:9,dif:3,
+    desc:'Arithmetic mean, weighted mean, median, mode, range, standard deviation (concept not calculation), effect of adding/removing data points.',
+    why:'2–3 questions. SD is conceptual — you need to know what makes it larger/smaller, rarely calculate it.',
+    qtypes:['Mean calculation','Weighted average','Median of sorted list','Effect of outliers','SD: larger vs smaller spread'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja — Statistics & Averages',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=FHn2K1g2OZQQ&list=PLchBiCqT_nNPFbZQ2GZ6eLYZ6C7ERDFfr'},
+      {i:'📖',l:'GMAT Club Math Book — Statistics (Free PDF)',s:'gmatclub.com',u:'https://gmatclub.com/forum/gmat-math-book-87673.html'},
+      {i:'💬',l:'GMAT Club — Statistics Tag',s:'gmatclub.com',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=86'},
+    ],
+    sample:{q:'Average of 5 numbers = 20. Remove one, average = 22. What was removed?',o:'A) 8  B) 10  C) 12  D) 14  E) 16',a:'C (12). Sum5=100. Sum4=88. Removed=100−88=12.'}},
+
+  // VERBAL (weeks starting 1 to sync with planner)
+  v1:{id:'v1',s:'verbal',name:'CR: Argument Structure & Premises',wk:1,dif:1,
+    desc:'Identify premise (evidence), conclusion (claim), and background info in any argument. The absolute foundation of all Critical Reasoning. Every CR question type builds on this.',
+    why:'You cannot do any CR question type well without mastering this first.',
+    qtypes:['Identify the conclusion','Label premise vs conclusion','Find the main point','Understand logical flow'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja CR — Episode 1: Argument Structure',s:'YouTube · Free · Start here',u:'https://www.youtube.com/watch?v=RypVSP0MNfg'},
+      {i:'▶️',l:'e-GMAT — CR Foundation Free Webinar',s:'egmat.com · Structured method · Highly rated',u:'https://e-gmat.com/free-resources/'},
+      {i:'💬',l:'GMAT Club — CR Strategy Megathread',s:'gmatclub.com · Comprehensive guide + problems',u:'https://gmatclub.com/forum/critical-reasoning-overview-and-problems-with-explanations-130306.html'},
+    ],
+    sample:{q:'Exercise: Take any argument. Label each sentence P (premise), C (conclusion), or BG (background). Don\'t answer yet — just map.',o:'Tip: Conclusion signals = therefore / thus / hence / so / consequently',a:'Key: The conclusion is what the author tries to PROVE. Premises are the supporting evidence.'}},
+  v2:{id:'v2',s:'verbal',name:'RC: Passage Types & Active Reading',wk:1,dif:1,
+    desc:'GMAT RC has 3 passage types: Business (most common), Science, Social Science. Each is 200–350 words. Learn the P-MAP method: Purpose, Main Idea, Author Tone, Paragraph roles.',
+    why:'RC is ~50% of Verbal. A strong reading strategy prevents re-reading — the biggest time-killer.',
+    qtypes:['Identify passage type','Paragraph purpose mapping','Author tone detection','Main idea identification','P-MAP active reading'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja RC — Episode 1: RC Strategy Overview',s:'YouTube · Free · Start here',u:'https://www.youtube.com/watch?v=muTTbFmFiyc'},
+      {i:'▶️',l:'e-GMAT — RC 3-Step Strategy',s:'YouTube · Free · Structured',u:'https://www.youtube.com/watch?v=QUUvT3d4Ufw'},
+      {i:'💬',l:'GMAT Club — RC Strategy Megathread',s:'gmatclub.com · All RC tips & official problems',u:'https://gmatclub.com/forum/reading-comprehension-strategy-tips-179607.html'},
+      {i:'📰',l:'The Economist — Daily Reading Practice',s:'economist.com · Read 1 article/day to build RC stamina',u:'https://www.economist.com/'},
+    ],
+    sample:{q:'RC Drill: Read any 300-word passage. Before questions, write: (1) Main point in 1 sentence (2) Author\'s tone (3) Each paragraph summary in ≤10 words.',o:'Target: Do this every day. Never re-read the full passage on the GMAT.',a:'Tip: Max 2.5–3 min to read a passage. If you re-read, you run out of time.'}},
+  v3:{id:'v3',s:'verbal',name:'CR: Strengthen & Weaken',wk:2,dif:2,
+    desc:'The most common CR question types (~30% of all CR). Strengthen: make conclusion MORE likely. Weaken: make it LESS likely. Learn to identify the assumption gap between evidence and conclusion.',
+    why:'These two types are ~6–8 questions per Verbal section. Master these = major score boost.',
+    qtypes:['Strengthen the argument','Weaken the argument','Assumption gap identification','Causation vs correlation','Out-of-scope elimination'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja CR — Strengthen & Weaken (Part 1)',s:'YouTube · Free · Deep dive',u:'https://www.youtube.com/watch?v=RypVSP0MNfg'},
+      {i:'▶️',l:'e-GMAT — Strengthen Questions Strategy',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=QUUvT3d4Ufw'},
+      {i:'💬',l:'GMAT Club — Strengthen Tag (200+ problems)',s:'gmatclub.com · Sort by difficulty',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=110'},
+    ],
+    sample:{q:'Company trained employees → productivity rose 20%. Conclude: training caused it. Which weakens?',o:'A) Trainees showed larger gains  B) A new product launched that quarter  C) Training was praised  D) Other firms unchanged  E) Training cost $50K',a:'B. Provides an alternative cause, weakening the causal claim.'}},
+  v4:{id:'v4',s:'verbal',name:'RC: Main Idea & Primary Purpose',wk:2,dif:1,
+    desc:'Most common RC question (~1–2 per passage). Main idea = what the whole passage is about. Primary purpose = why the author wrote it (to argue/describe/compare/challenge/explain).',
+    why:'Main idea questions are near-free points if you read with purpose. Never miss these.',
+    qtypes:['Main idea','Primary purpose','Best title','Central thesis','What the passage is primarily about'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja RC — Main Idea Questions',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=muTTbFmFiyc'},
+      {i:'💬',l:'GMAT Club — RC Main Idea Problems',s:'gmatclub.com · Sorted by difficulty',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=120'},
+    ],
+    sample:{q:'Wrong approach for main idea questions is:',o:'A) Confirm answer covers full passage  B) Check P-MAP notes  C) Pick answer matching just one detail  D) Eliminate too-narrow answers  E) Re-read first & last paragraphs',a:'C is wrong. Main idea must cover the ENTIRE passage, not one paragraph.'}},
+  v5:{id:'v5',s:'verbal',name:'CR: Assumption Questions',wk:3,dif:2,
+    desc:'Find the hidden premise the argument DEPENDS on. Two methods: (1) Negation Test — if negating the choice destroys the argument, it\'s correct. (2) Gap Analysis — find the missing link.',
+    why:'Assumptions are the backbone of CR logic. Learning them improves EVERY other CR type.',
+    qtypes:['Necessary assumption','Sufficient assumption','Negation test','Bridging the logic gap','Assumption vs inference'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja CR — Assumption Questions',s:'YouTube · Free · Negation test explained',u:'https://www.youtube.com/watch?v=RypVSP0MNfg'},
+      {i:'▶️',l:'Veritas Prep — Assumption Questions',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=2TiSjIFJPo8'},
+      {i:'💬',l:'GMAT Club — Assumption Tag',s:'gmatclub.com · Official practice',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=112'},
+    ],
+    sample:{q:'All engineers here have advanced degrees. John has an advanced degree. So John is an engineer here. Assumption?',o:'A) Only engineers have advanced degrees  B) John is qualified  C) Firm hires only engineers  D) Degrees are required  E) John applied',a:'A. Argument assumes advanced degree → engineer, which isn\'t stated.'}},
+  v6:{id:'v6',s:'verbal',name:'RC: Detail & Inference Questions',wk:3,dif:2,
+    desc:'Detail questions: find explicit information (line reference). Inference questions: what MUST be true based on what\'s stated. GMAT RC inferences stay close to the text — never over-infer.',
+    why:'Inference errors in RC are the most common source of mistakes — students pick answers that are "probably" true instead of "must be" true.',
+    qtypes:['Specific detail / line reference','Inference: what must be true','According to the passage...','The author implies...','Supported vs directly stated'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja RC — Detail & Inference',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=muTTbFmFiyc'},
+      {i:'💬',l:'GMAT Club — RC Inference Tag',s:'gmatclub.com',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=121'},
+    ],
+    sample:{q:'Key rule for RC inference:',o:'A) Choose the most interesting conclusion  B) Must be 100% supported by text  C) Follow your gut  D) Most specific answer  E) What author would agree with',a:'B. GMAT RC inferences must be bulletproof — fully supported, never assumed.'}},
+  v7:{id:'v7',s:'verbal',name:'CR: Inference & Boldface',wk:4,dif:3,
+    desc:'Inference: what MUST be true from stated facts. Boldface: identify the role each highlighted portion plays (premise? conclusion? counterargument? evidence?).',
+    why:'Boldface questions appear ~2 per exam and are reliably confusing without a systematic approach.',
+    qtypes:['Logical inference (must be true)','Necessary vs possible inference','Boldface: premise or conclusion?','Boldface: support or oppose?','Combining multiple stated facts'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja CR — Inference Questions',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=RypVSP0MNfg'},
+      {i:'▶️',l:'GMAT Ninja CR — Boldface Questions',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=RypVSP0MNfg'},
+      {i:'💬',l:'GMAT Club — Boldface Tag',s:'gmatclub.com',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=114'},
+    ],
+    sample:{q:'80% of daily breakfast eaters maintain healthy weight. Maria eats breakfast daily. Proper inference?',o:'A) Maria will maintain healthy weight  B) Maria is in the 80%  C) Maria is more likely than non-eaters  D) Breakfast causes healthy weight  E) Maria never skips',a:'C. Probabilistic, supported inference. A/B are too strong (not guaranteed). D is causal (not stated).'}},
+  v8:{id:'v8',s:'verbal',name:'RC: Logical Structure & Function',wk:4,dif:3,
+    desc:'Structure: how is the passage organised? Function: why did the author include a specific paragraph, sentence or example? Requires understanding the argument\'s architecture.',
+    why:'These are harder RC questions (~700 level) but very learnable with passage mapping practice.',
+    qtypes:['Why does author mention X?','What is the function of paragraph 2?','Organization of the passage is...','How does para 3 relate to para 1?','Author\'s rhetorical strategy'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja RC — Structure Questions',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=muTTbFmFiyc'},
+      {i:'💬',l:'GMAT Club — RC Logical Structure Tag',s:'gmatclub.com',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=122'},
+    ],
+    sample:{q:'Author mentions a 1954 study in para 2 most likely to:',o:'A) Provide historical background  B) Support para 1\'s claim  C) Introduce counterargument  D) Define a term  E) Summarize',a:'B if para 1 makes a claim. The study is evidence for it. Use your paragraph-role notes to confirm.'}},
+  v9:{id:'v9',s:'verbal',name:'CR: Evaluate & Paradox/Explain',wk:5,dif:3,
+    desc:'Evaluate: find information that would help assess whether the conclusion is valid. Paradox/Explain: find what explains an apparent contradiction or unexpected result.',
+    why:'Paradox questions are straightforward once you identify the contradiction clearly.',
+    qtypes:['Evaluate the argument','Which helps assess the conclusion','Resolve the discrepancy','Explain the unexpected result','Both-sides test'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja CR — Evaluate & Paradox',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=RypVSP0MNfg'},
+      {i:'💬',l:'GMAT Club — Evaluate/Explain Tag',s:'gmatclub.com',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=115'},
+    ],
+    sample:{q:'City X banned smoking → lung cancer ROSE next year. Best explanation?',o:'A) Ban was respected  B) Local factory increased emissions  C) Cancer takes decades  D) Citizens moved away  E) Car emissions also banned',a:'B. Alternative cause explains the paradox.'}},
+  v10:{id:'v10',s:'verbal',name:'RC: Application & Author Tone',wk:5,dif:3,
+    desc:'Application: apply passage logic to a new scenario. Tone/attitude: the author\'s stance (skeptical, cautious, neutral, supportive, critical). Requires nuanced reading.',
+    why:'Application questions are 650–700 level. Tone questions are usually straightforward but punish careless readers.',
+    qtypes:['Author\'s attitude/tone','Tone: positive/negative/neutral','Apply argument to new scenario','Most analogous situation','Which is most similar to X?'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja RC — Application & Tone',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=muTTbFmFiyc'},
+      {i:'💬',l:'GMAT Club — RC Tone Tag',s:'gmatclub.com',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=123'},
+    ],
+    sample:{q:'Tone words to know: Skeptical · Cautious · Neutral · Supportive · Critical · Enthusiastic · Ambivalent · Dismissive',o:'After each RC passage, write ONE tone word for the author — then check against answer choices.',a:'GMAT authors are almost never "strongly" anything. Watch for mildly skeptical / guardedly optimistic.'}},
+  v11:{id:'v11',s:'verbal',name:'CR: Method of Reasoning & Advanced',wk:6,dif:3,
+    desc:'Method of Reasoning: describe HOW the argument makes its point (uses analogy, uses statistics, attacks premise, draws comparison). Also covers complete-the-passage and parallel reasoning.',
+    why:'Method and parallel reasoning appear ~2 times per exam and take more time. Approach methodically.',
+    qtypes:['Method of reasoning','Complete the passage','Parallel reasoning','Flaw identification','Role of evidence'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja CR — Method of Reasoning',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=RypVSP0MNfg'},
+      {i:'💬',l:'GMAT Club — Method of Reasoning Tag',s:'gmatclub.com',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=116'},
+    ],
+    sample:{q:'For method questions: Read argument → Summarize in one line → Match to answer choices.',o:'Never try to answer before summarizing.',a:'Common methods: cites evidence / draws analogy / attacks credibility / provides counterexample / questions assumption.'}},
+  v12:{id:'v12',s:'verbal',name:'Verbal Speed & Timing Strategy',wk:7,dif:2,
+    desc:'Time management for 45-minute Verbal section. CR: ~2 min/question. RC: 2.5–3 min to read, 1–1.5 min/question. Skipping rules and guessing strategy.',
+    why:'Many students score low not from lack of knowledge but from running out of time. Learnable skill.',
+    qtypes:['Section pacing','CR time limits','RC read + answer time','When to skip & guess','Section management'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja — Verbal Timing Strategy',s:'YouTube · Free · Critical watch',u:'https://www.youtube.com/watch?v=muTTbFmFiyc'},
+      {i:'💬',l:'GMAT Club — Timing & Pacing Strategy Thread',s:'gmatclub.com · Top community advice',u:'https://gmatclub.com/forum/tips-and-tricks-timing-in-gmat-focus-376901.html'},
+    ],
+    sample:{q:'Pacing: 45 min, 23 questions. Target time per question?',o:'A) 1 min  B) ~2 min  C) ~3 min  D) ~4 min  E) No limit',a:'B (~2 min). RC: read 2.5 min + 1.5 min/Q. CR: 2 min/Q. If stuck after 3 min → skip.'}},
+
+  // DATA INSIGHTS (weeks 1–9)
+  d1:{id:'d1',s:'di',name:'DS: Fundamentals & Answer Choices',wk:1,dif:1,
+    desc:'DS is UNIQUE to GMAT. The 5 answer choices are ALWAYS the same. You are NOT solving for a value — you\'re deciding if there is ENOUGH information to solve. This requires a completely different mindset from PS.',
+    why:'DS appears ~8 times per DI section. Once the conceptual shift clicks, it never leaves you.',
+    qtypes:['5 fixed answer choices (A/B/C/D/E)','Statement 1 alone sufficient?','Statement 2 alone sufficient?','Both together sufficient?','Yes/No vs Value questions'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja DS — Episode 1 (Start Here)',s:'YouTube · Free · Best DS resource on YouTube',u:'https://www.youtube.com/watch?v=3nIPByj_f-0'},
+      {i:'▶️',l:'Magoosh — Data Sufficiency Basics',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=wFtBnD05tEk'},
+      {i:'📖',l:'GMAT Club Math Book — Data Sufficiency (Free PDF)',s:'gmatclub.com · Essential reference',u:'https://gmatclub.com/forum/gmat-math-book-87673.html'},
+      {i:'💬',l:'GMAT Club DS Problem Directory',s:'gmatclub.com · All official DS sorted by difficulty',u:'https://gmatclub.com/forum/gmat-data-sufficiency-problem-directory-2-138778.html'},
+    ],
+    sample:{q:'Is x an even integer? (1) x/2 is an integer. (2) x+1 is odd.',o:'A  B  C  D  E',a:'D. Stmt 1: x/2 integer → x even (sufficient). Stmt 2: x+1 odd → x even (sufficient). Either alone → D.'}},
+  d2:{id:'d2',s:'di',name:'DS with Algebra & Arithmetic',wk:2,dif:2,
+    desc:'Applying DS logic to algebra: linear equations, quadratics, inequalities. Key: 2 unknowns need 2 INDEPENDENT equations. Watch for GMAT traps where "2 equations" are actually the same information.',
+    why:'Majority of DS questions involve algebra. Most errors come from confusing "an equation exists" with "a unique answer exists."',
+    qtypes:['System sufficiency','Variable sufficiency (is x>0?)','Absolute value DS','Inequality DS','Unique solution vs range'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja DS — Algebra Questions',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=3nIPByj_f-0'},
+      {i:'💬',l:'GMAT Club DS Algebra Tag',s:'gmatclub.com · Official practice',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=100'},
+    ],
+    sample:{q:'What is x? (1) x²=9  (2) x>0',o:'A  B  C  D  E',a:'C. Stmt 1: x=3 or −3 (insufficient). Stmt 2: x>0 (insufficient). Together: x=3 (unique) → C.'}},
+  d3:{id:'d3',s:'di',name:'Table Analysis (TA)',wk:1,dif:1,
+    desc:'Sortable table presented. Answer true/false questions by analysing data. You can sort by any column. Key skill: knowing WHICH column to sort and how to efficiently find the answer.',
+    why:'TA is the most straightforward DI question type — ~2–3 questions per exam. Learn the sort strategy and these become fast points.',
+    qtypes:['True/false from table data','Ranking & comparison','Calculating ratios','Multi-column relationships','Sort + filter strategy'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja — Table Analysis Strategy',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=3nIPByj_f-0'},
+      {i:'▶️',l:'GMAC Official DI Overview',s:'mba.com · Official question explanations',u:'https://www.mba.com/exams/gmat-focus/about/gmat-focus-edition-exam-structure'},
+      {i:'💬',l:'GMAT Club TA Tag',s:'gmatclub.com',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=170'},
+    ],
+    sample:{q:'Table has companies with Revenue, Profit, Employees, Region. Q: Which region had highest average profit? What\'s your first step?',o:'A) Calculate all averages  B) Sort by Region first  C) Sort by Profit  D) Calculate manually  E) Pick the highest profit company',a:'B → then C. Sort by Region to group, then by Profit within each group. Sorting is the #1 TA skill.'}},
+  d4:{id:'d4',s:'di',name:'Graphics Interpretation (GI)',wk:2,dif:2,
+    desc:'Interpret bar charts, line graphs, scatter plots, pie charts to fill in blanks or answer inference questions. GMAT GI requires precise reading — no estimation.',
+    why:'GI appears ~2–3 times per exam. Most errors come from misreading the axis scale or units.',
+    qtypes:['Bar chart reading','Line graph trends','Scatter plot correlation','Pie chart percentages','Mixed chart types'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja — Graphics Interpretation',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=3nIPByj_f-0'},
+      {i:'💬',l:'GMAT Club GI Tag',s:'gmatclub.com',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=171'},
+    ],
+    sample:{q:'Critical habit before answering any GI question:',o:'A) Title only  B) Axes + units only  C) Legend only  D) Source note  E) Title + Axes + Units + Legend',a:'E. Always check ALL: Title (what is measured), Axes (units, scale), Legend (what each colour/line means). Miss any and you may misinterpret the whole chart.'}},
+  d5:{id:'d5',s:'di',name:'DS: Advanced — Algebra & Traps',wk:3,dif:2,
+    desc:'DS with harder algebra: quadratics (multiple solutions), absolute value, inequalities where direction matters. Key traps: assuming unique solution, zero/negative number edge cases.',
+    why:'These traps separate 600 scorers from 650+ scorers on DS.',
+    qtypes:['Quadratic DS (two solutions)','Absolute value DS','Inequality direction','Zero & negative traps','Must vs could traps'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja DS — Harder Algebra',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=3nIPByj_f-0'},
+      {i:'💬',l:'GMAT Club DS Algebra Advanced',s:'gmatclub.com',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=100'},
+    ],
+    sample:{q:'Is x > 0? (1) x²>0  (2) x³>0',o:'A  B  C  D  E',a:'B. Stmt 1: x²>0 for all x≠0 (insufficient — x could be ±). Stmt 2: x³>0 → x>0 (sufficient) → B.'}},
+  d6:{id:'d6',s:'di',name:'Two-Part Analysis: Quant-Based',wk:4,dif:3,
+    desc:'TPA presents a scenario and asks you to fill in TWO parts simultaneously. Quant TPA involves equations, number properties, or optimization with two interdependent answers.',
+    why:'TPA is ~4–5 questions per exam. Quant TPA is usually 650+ difficulty.',
+    qtypes:['System of equations TPA','Optimization (max/min)','Value-based TPA','Constraint satisfaction','Combinatorial TPA'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja — Two-Part Analysis',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=3nIPByj_f-0'},
+      {i:'💬',l:'GMAT Club TPA Tag',s:'gmatclub.com',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=172'},
+    ],
+    sample:{q:'$100K budget: advertising ≥ $30K, R&D ≥ $40K. Maximize advertising. Answer?',o:'Two columns: Advertising | R&D',a:'Advertising=$60K, R&D=$40K. Max adv = 100−40=60K. Strategy: identify constraints → work towards objective.'}},
+  d7:{id:'d7',s:'di',name:'Two-Part Analysis: Verbal-Based',wk:5,dif:3,
+    desc:'Verbal TPA presents logical/argumentative scenarios — select two answers satisfying two conditions simultaneously (strengthener + conclusion, or two compatible facts).',
+    why:'Verbal TPA is underestimated. Students who ignore it lose 2–3 points per exam.',
+    qtypes:['Logical compatibility TPA','Explanation TPA','Conclusion + support TPA','Resolve discrepancy TPA','Constraint satisfaction (verbal)'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja — Verbal TPA Strategy',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=3nIPByj_f-0'},
+      {i:'💬',l:'GMAT Club TPA Verbal Problems',s:'gmatclub.com',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=173'},
+    ],
+    sample:{q:'Sales up but profits down. Select: (1) something that explains this, (2) something that makes it worse.',o:'Identify BOTH conditions before looking at choices.',a:'For verbal TPA: Try each option against each condition separately. Never pick both together at once.'}},
+  d8:{id:'d8',s:'di',name:'Multi-Source Reasoning (MSR)',wk:6,dif:3,
+    desc:'3 tabs of information (emails, memos, charts, articles). Synthesize across multiple sources. Some questions need info from multiple tabs, some from one tab only.',
+    why:'MSR appears ~2 sets (~4 questions) per exam. Biggest trap: misattributing info to the wrong tab.',
+    qtypes:['Single-tab inference','Multi-tab synthesis','Consistency checking','True/false/cannot determine','Logical implication across tabs'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja — Multi-Source Reasoning',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=3nIPByj_f-0'},
+      {i:'💬',l:'GMAT Club MSR Tag',s:'gmatclub.com',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=174'},
+    ],
+    sample:{q:'MSR Strategy: when you open an MSR set, you should first:',o:'A) Read all 3 tabs fully  B) Read questions then relevant tabs  C) Skim all tabs to get gist  D) Ignore tabs 2&3  E) Read longest tab',a:'C. Skim all tabs → understand what info is where → read question → go to relevant tab(s). Reading all tabs fully wastes time.'}},
+  d9:{id:'d9',s:'di',name:'DS: Geometry & Number Properties',wk:6,dif:2,
+    desc:'Applying DS framework to geometry questions (angles, areas, lengths) and advanced number properties. Often combined with inequalities.',
+    why:'Geometry DS questions are reliably tested in the 600–650 range.',
+    qtypes:['Area/perimeter DS','Angle DS','Coordinate geometry DS','Integer property DS','Mixed DS'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja DS — Geometry Questions',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=3nIPByj_f-0'},
+      {i:'💬',l:'GMAT Club DS Geometry Tag',s:'gmatclub.com',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=100'},
+    ],
+    sample:{q:'Is the area of triangle ABC = 24? (1) base=8, height=6  (2) It\'s a right triangle with legs 6 and 8',o:'A  B  C  D  E',a:'D. Stmt 1: Area=½×8×6=24 (sufficient). Stmt 2: Legs 6,8 → Area=½×6×8=24 (sufficient). Either alone → D.'}},
+  d10:{id:'d10',s:'di',name:'DS: Advanced Traps & Hard Cases',wk:9,dif:3,
+    desc:'700+ level DS: yes/no sufficiency confusion, zero/negative traps, "must be true" vs "could be true," contradictory statements (always E), complex combined sufficiency.',
+    why:'Moving from 640 to 680+ on GMAT Focus often comes down to avoiding these specific traps.',
+    qtypes:['Yes/No DS advanced','Zero and negative traps','Must vs could traps','Contradiction → always E','Complex combined DS'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja DS — Hard Traps (700+ level)',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=3nIPByj_f-0'},
+      {i:'💬',l:'GMAT Club DS Hard Problems (700+ tag)',s:'gmatclub.com',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=100'},
+    ],
+    sample:{q:'Is x > 0? (1) x²>x  (2) x³>0',o:'A  B  C  D  E',a:'B. Stmt 1: x(x−1)>0 → x<0 or x>1 (insufficient). Stmt 2: x³>0 → x>0 (sufficient) → B.'}},
+  d11:{id:'d11',s:'di',name:'DI: Timing & Section Strategy',wk:9,dif:2,
+    desc:'Strategy for 45-minute DI section. Order: TA/GI first (easiest), then DS and TPA, MSR last. Know when to skip and how to guess strategically.',
+    why:'A section strategy alone can add 5–8 points on DI for beginners.',
+    qtypes:['Section order strategy','TA/GI quick wins','DS systematic approach','TPA method','Skipping & guessing rules'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja — DI Section Strategy',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=3nIPByj_f-0'},
+      {i:'💬',l:'GMAT Club — DI Strategy Thread',s:'gmatclub.com · Community tips',u:'https://gmatclub.com/forum/tips-and-tricks-for-data-insights-section-376902.html'},
+    ],
+    sample:{q:'DI Section recommended order:',o:'A) Answer in order  B) DS first  C) TA/GI first, then DS/TPA, MSR last  D) MSR first  E) Skip all DS',a:'C is generally best. TA and GI are fastest and most formulaic. DS/TPA require more reasoning. Adjust based on YOUR mock test strengths.'}},
+  d12:{id:'d12',s:'di',name:'DS with Statistics & Word Problems',wk:9,dif:3,
+    desc:'DS applied to statistics (mean, median, range), rate/work/probability word problems. These combine DS logic with the harder Quant topics.',
+    why:'These are the hardest DS questions on the exam — typically 700+ level.',
+    qtypes:['Statistics DS (mean/median)','Rate/work DS','Probability DS','Combined Quant+DS','Inequality with statistics'],
+    res:[
+      {i:'▶️',l:'GMAT Ninja DS — Statistics & Word Problems',s:'YouTube · Free',u:'https://www.youtube.com/watch?v=3nIPByj_f-0'},
+      {i:'💬',l:'GMAT Club DS Hard Set',s:'gmatclub.com · 700+ level',u:'https://gmatclub.com/forum/search.php?search_id=tag&tag_id=100'},
+    ],
+    sample:{q:'Is the average of set S greater than 10? (1) S={8,12,x} (2) x>10',o:'A  B  C  D  E',a:'C. Stmt 1: avg=(20+x)/3>10 → x>10 (insufficient alone). Stmt 2: x>10 but we don\'t know other elements (insufficient). Together: avg=(20+x)/3; if x>10, avg>10 → C.'}},
+};
+
+const ALL = Object.values(T);
+function bySec(s){return ALL.filter(t=>t.s===s);}
+const SEC={quant:{l:'Quantitative',icon:'🔢',cl:'tq',t:'quant'},verbal:{l:'Verbal',icon:'📖',cl:'tv',t:'verbal'},di:{l:'Data Insights',icon:'📈',cl:'td',t:'di'}};
+
+// ============================================================
+// WEEK PLAN — synced with topic weeks above
+// ============================================================
+const WEEKS = [
+  {n:1,lbl:'Foundations Week',focus:'Number Props · Fractions · DS Intro · CR Arg Structure · RC Strategy · Table Analysis',
+   days:[
+    {d:'Mon 5/12',h:1,tasks:[{id:'w1m1',nm:'Data Sufficiency: Fundamentals & Answer Choices — study + GMAT Ninja video',tid:'d1'},{id:'w1m2',nm:'Number Properties & Integers — study',tid:'q1'}]},
+    {d:'Tue 5/13',h:1,tasks:[{id:'w1t1',nm:'Fractions, Decimals & Percentages — study',tid:'q2'},{id:'w1t2',nm:'CR: Argument Structure & Premises — study',tid:'v1'}]},
+    {d:'Wed 5/14',h:1,tasks:[{id:'w1w1',nm:'RC: Passage Types & Active Reading Strategy — study',tid:'v2'},{id:'w1w2',nm:'Table Analysis (TA) — strategy study',tid:'d3'}]},
+    {d:'Thu 5/15',h:1,tasks:[{id:'w1th1',nm:'Practice: 15 DS questions (GMAT Club, number type)',tid:'d1'},{id:'w1th2',nm:'Practice: 10 Number Properties problems (official)',tid:'q1'}]},
+    {d:'Fri 5/16',h:1,tasks:[{id:'w1f1',nm:'Practice: 10 Fractions/% problems (official)',tid:'q2'},{id:'w1f2',nm:'RC Exercise: Read 2 passages, write main idea + tone for each',tid:'v2'}]},
+    {d:'Sat 5/17',h:3,tasks:[{id:'w1s1',nm:'Table Analysis: 15 practice questions timed',tid:'d3'},{id:'w1s2',nm:'CR: Argument Structure — 10 practice questions',tid:'v1'},{id:'w1s3',nm:'Number Properties + Fractions drill: 20 mixed problems',tid:'q1'}]},
+    {d:'Sun 5/18',h:3,tasks:[{id:'w1su1',nm:'Week 1 Error Review — re-solve all mistakes slowly',tid:'q1'},{id:'w1su2',nm:'DS Practice Set: 15 questions timed (25 min)',tid:'d1'},{id:'w1su3',nm:'Add key formulas to Formula Tracker',tid:'q2'}]},
+  ]},
+  {n:2,lbl:'Arithmetic + DS Algebra + GI',focus:'Ratios · Exponents · Primes · DS Algebra · Graphics Interpretation · Strengthen/Weaken · RC Main Idea',
+   days:[
+    {d:'Mon 5/19',h:1,tasks:[{id:'w2m1',nm:'Ratios & Proportions — study',tid:'q3'},{id:'w2m2',nm:'CR: Strengthen & Weaken — study',tid:'v3'}]},
+    {d:'Tue 5/20',h:1,tasks:[{id:'w2t1',nm:'Exponents & Roots — study',tid:'q4'},{id:'w2t2',nm:'RC: Main Idea & Primary Purpose — study',tid:'v4'}]},
+    {d:'Wed 5/21',h:1,tasks:[{id:'w2w1',nm:'Prime Numbers & Divisibility — study',tid:'q5'},{id:'w2w2',nm:'DS with Algebra & Arithmetic — study',tid:'d2'}]},
+    {d:'Thu 5/22',h:1,tasks:[{id:'w2th1',nm:'Graphics Interpretation (GI) — strategy study',tid:'d4'},{id:'w2th2',nm:'Practice: 10 CR Strengthen & Weaken questions',tid:'v3'}]},
+    {d:'Fri 5/23',h:1,tasks:[{id:'w2f1',nm:'Practice: 20 mixed Quant (official GMAT Club)',tid:'q3'},{id:'w2f2',nm:'Practice: 3 RC passages — focus on Main Idea question only',tid:'v4'}]},
+    {d:'Sat 5/24',h:3,tasks:[{id:'w2s1',nm:'GI: 12 practice questions timed',tid:'d4'},{id:'w2s2',nm:'DS Algebra: 15 practice questions',tid:'d2'},{id:'w2s3',nm:'CR: 15 Strengthen + Weaken mixed drill',tid:'v3'}]},
+    {d:'Sun 5/25',h:3,tasks:[{id:'w2su1',nm:'Timed Quant drill: 21 questions in 45 min',tid:'q4'},{id:'w2su2',nm:'Error log: categorize all mistakes by topic',tid:'q1'},{id:'w2su3',nm:'Add Exponents + Ratios formulas to Formula Tracker',tid:'q4'}]},
+  ]},
+  {n:3,lbl:'Algebra + DS Advanced + Verbal Core',focus:'Linear Eq · Quadratics · DS Algebra Traps · CR Assumptions · RC Detail & Inference',
+   days:[
+    {d:'Mon 5/26',h:1,tasks:[{id:'w3m1',nm:'Linear Equations & Inequalities — study',tid:'q6'},{id:'w3m2',nm:'DS: Advanced Algebra Traps — study',tid:'d5'}]},
+    {d:'Tue 5/27',h:1,tasks:[{id:'w3t1',nm:'CR: Assumption Questions — study',tid:'v5'},{id:'w3t2',nm:'Quadratic Equations — study',tid:'q7'}]},
+    {d:'Wed 5/28',h:1,tasks:[{id:'w3w1',nm:'RC: Detail & Inference Questions — study',tid:'v6'},{id:'w3w2',nm:'Practice: 12 CR (Strengthen + Weaken + Assumption)',tid:'v5'}]},
+    {d:'Thu 5/29',h:1,tasks:[{id:'w3th1',nm:'Practice: 2 RC passages — all question types',tid:'v6'},{id:'w3th2',nm:'Practice: 15 Algebra Qs (linear + quadratic)',tid:'q6'}]},
+    {d:'Fri 5/30',h:1,tasks:[{id:'w3f1',nm:'DS Advanced: 15 practice questions (algebra traps)',tid:'d5'},{id:'w3f2',nm:'Algebra error review + formula notes',tid:'q7'}]},
+    {d:'Sat 5/31',h:3,tasks:[{id:'w3s1',nm:'Full CR drill: 15 mixed types timed (30 min)',tid:'v5'},{id:'w3s2',nm:'Algebra timed set: 20 questions in 35 min',tid:'q6'},{id:'w3s3',nm:'DS + GI mixed: 20 questions timed',tid:'d5'}]},
+    {d:'Sun 6/1',h:3,tasks:[{id:'w3su1',nm:'Week 3 Error Review — all sections',tid:'v5'},{id:'w3su2',nm:'RC: 3 passages with full P-MAP notes',tid:'v6'},{id:'w3su3',nm:'Add Algebra formulas to Formula Tracker',tid:'q6'}]},
+  ]},
+  {n:4,lbl:'Functions + CR/RC Mid-Level + TPA Intro',focus:'Functions · Abs Value · CR Inference/Boldface · RC Structure · TPA Quant',
+   days:[
+    {d:'Mon 6/2',h:1,tasks:[{id:'w4m1',nm:'Functions & Sequences — study',tid:'q8'},{id:'w4m2',nm:'CR: Inference & Boldface — study',tid:'v7'}]},
+    {d:'Tue 6/3',h:1,tasks:[{id:'w4t1',nm:'Absolute Value — study',tid:'q9'},{id:'w4t2',nm:'RC: Logical Structure & Function — study',tid:'v8'}]},
+    {d:'Wed 6/4',h:1,tasks:[{id:'w4w1',nm:'TPA: Quant-Based — study & strategy',tid:'d6'},{id:'w4w2',nm:'Practice: 10 Functions & Sequences questions',tid:'q8'}]},
+    {d:'Thu 6/5',h:1,tasks:[{id:'w4th1',nm:'Practice: 10 CR Inference + 5 Boldface',tid:'v7'},{id:'w4th2',nm:'Practice: 8 TPA Quant questions',tid:'d6'}]},
+    {d:'Fri 6/6',h:1,tasks:[{id:'w4f1',nm:'Practice: 3 RC passages — structure & function Qs',tid:'v8'},{id:'w4f2',nm:'Absolute Value: 10 practice questions',tid:'q9'}]},
+    {d:'Sat 6/7',h:3,tasks:[{id:'w4s1',nm:'Full timed Verbal: 23Q in 45 min',tid:'v12'},{id:'w4s2',nm:'DS + TPA drill: 20 questions timed',tid:'d6'},{id:'w4s3',nm:'Error log + Bookmarks review',tid:'v7'}]},
+    {d:'Sun 6/8',h:3,tasks:[{id:'w4su1',nm:'Quant mixed: 25Q algebra + arithmetic (45 min)',tid:'q8'},{id:'w4su2',nm:'Weak topic re-study (check error log)',tid:'q9'}]},
+  ]},
+  {n:5,lbl:'Geometry I + MOCK TEST #1',focus:'Triangles · Circles · CR Evaluate/Paradox · RC Tone · First Mock',
+   days:[
+    {d:'Mon 6/9',h:1,tasks:[{id:'w5m1',nm:'Lines, Angles & Triangles — study',tid:'q10'},{id:'w5m2',nm:'CR: Evaluate & Paradox/Explain — study',tid:'v9'}]},
+    {d:'Tue 6/10',h:1,tasks:[{id:'w5t1',nm:'Circles, Polygons & Area — study',tid:'q11'},{id:'w5t2',nm:'RC: Application & Author Tone — study',tid:'v10'}]},
+    {d:'Wed 6/11',h:1,tasks:[{id:'w5w1',nm:'TPA: Verbal-Based — study & strategy',tid:'d7'},{id:'w5w2',nm:'Practice: 10 CR Evaluate + Paradox questions',tid:'v9'}]},
+    {d:'Thu 6/12',h:1,tasks:[{id:'w5th1',nm:'Practice: 15 Quant geometry questions (official)',tid:'q10'},{id:'w5th2',nm:'Practice: 8 TPA Verbal questions',tid:'d7'}]},
+    {d:'Fri 6/13',h:1,tasks:[{id:'w5f1',nm:'Light review only — rest before Mock',tid:'q11'}]},
+    {d:'Sat 6/14',h:3,tasks:[{id:'w5s1',nm:'🧪 MOCK TEST #1 — GMAC Official (mba.com) — baseline',tid:'d1'},{id:'w5s2',nm:'Record your score in Mock Tests page. Note weakest section.',tid:'d1'}]},
+    {d:'Sun 6/15',h:3,tasks:[{id:'w5su1',nm:'Mock 1 Review: Quant — re-solve every error slowly',tid:'q10'},{id:'w5su2',nm:'Mock 1 Review: Verbal — categorize errors by CR type / RC type',tid:'v9'},{id:'w5su3',nm:'Mock 1 Review: DI — note question type for each error',tid:'d1'}]},
+  ]},
+  {n:6,lbl:'Geometry II + MSR + Method CR',focus:'Coord Geo · 3D · MSR · DS Geometry · CR Method of Reasoning',
+   days:[
+    {d:'Mon 6/16',h:1,tasks:[{id:'w6m1',nm:'Coordinate Geometry — study',tid:'q12'},{id:'w6m2',nm:'DS: Geometry & Number Properties — study',tid:'d9'}]},
+    {d:'Tue 6/17',h:1,tasks:[{id:'w6t1',nm:'3D Geometry & Volume — study',tid:'q13'},{id:'w6t2',nm:'CR: Method of Reasoning & Advanced — study',tid:'v11'}]},
+    {d:'Wed 6/18',h:1,tasks:[{id:'w6w1',nm:'Multi-Source Reasoning (MSR) — full strategy session',tid:'d8'},{id:'w6w2',nm:'Practice: 8 MSR questions',tid:'d8'}]},
+    {d:'Thu 6/19',h:1,tasks:[{id:'w6th1',nm:'Practice: 15 Quant geometry questions (all types)',tid:'q12'},{id:'w6th2',nm:'Practice: 10 CR Method of Reasoning questions',tid:'v11'}]},
+    {d:'Fri 6/20',h:1,tasks:[{id:'w6f1',nm:'Practice: 15 DS mixed (geometry + algebra)',tid:'d9'},{id:'w6f2',nm:'RC: 3 passages, focus on structure questions',tid:'v8'}]},
+    {d:'Sat 6/21',h:3,tasks:[{id:'w6s1',nm:'Full DI section timed: 20Q in 45 min',tid:'d8'},{id:'w6s2',nm:'DI error review + notes',tid:'d9'},{id:'w6s3',nm:'Geometry formula revision + 20 mixed Qs',tid:'q12'}]},
+    {d:'Sun 6/22',h:3,tasks:[{id:'w6su1',nm:'Full Verbal timed: 23Q in 45 min',tid:'v11'},{id:'w6su2',nm:'Week 6 notes update + bookmark weak topics',tid:'q13'}]},
+  ]},
+  {n:7,lbl:'Word Problems + MOCK TEST #2',focus:'Rate · Work · Mixtures · Verbal Timing · Mock 2',
+   days:[
+    {d:'Mon 6/23',h:1,tasks:[{id:'w7m1',nm:'Rate, Speed & Distance — study',tid:'q14'},{id:'w7m2',nm:'Verbal Speed & Timing Strategy — study',tid:'v12'}]},
+    {d:'Tue 6/24',h:1,tasks:[{id:'w7t1',nm:'Work & Mixtures — study',tid:'q15'},{id:'w7t2',nm:'Practice: 15 rate + work problems (official)',tid:'q14'}]},
+    {d:'Wed 6/25',h:1,tasks:[{id:'w7w1',nm:'Practice: 15 CR mixed (all types) — timed',tid:'v11'},{id:'w7w2',nm:'Practice: 4 RC passages (all question types)',tid:'v10'}]},
+    {d:'Thu 6/26',h:1,tasks:[{id:'w7th1',nm:'Practice: 10 Work & Mixture problems',tid:'q15'},{id:'w7th2',nm:'DI: TPA mixed set (8 questions)',tid:'d7'}]},
+    {d:'Fri 6/27',h:1,tasks:[{id:'w7f1',nm:'Light timed practice — Verbal only (15Q in 30 min)',tid:'v12'}]},
+    {d:'Sat 6/28',h:3,tasks:[{id:'w7s1',nm:'🧪 MOCK TEST #2 — Manhattan Prep or GMAC — target 580+',tid:'d1'},{id:'w7s2',nm:'Record score. Note improvement from Mock 1.',tid:'d1'}]},
+    {d:'Sun 6/29',h:3,tasks:[{id:'w7su1',nm:'Mock 2 deep review — identify error patterns',tid:'q14'},{id:'w7su2',nm:'Focus extra study on weakest section from Mock 2',tid:'v12'}]},
+  ]},
+  {n:8,lbl:'Counting + Probability',focus:'Permutations · Probability · RC Speed · TPA Mixed',
+   days:[
+    {d:'Mon 6/30',h:1,tasks:[{id:'w8m1',nm:'Permutations & Combinations — study',tid:'q16'}]},
+    {d:'Tue 7/1',h:1,tasks:[{id:'w8t1',nm:'Probability — study',tid:'q17'},{id:'w8t2',nm:'TPA Mixed: Quant + Verbal drill (10 questions)',tid:'d6'}]},
+    {d:'Wed 7/2',h:1,tasks:[{id:'w8w1',nm:'Verbal Speed — timed RC drill (4 passages in 50 min)',tid:'v12'}]},
+    {d:'Thu 7/3',h:1,tasks:[{id:'w8th1',nm:'Practice: 10 Combinations + 10 Probability (official)',tid:'q16'},{id:'w8th2',nm:'DS review: 15 mixed questions (algebra + geometry)',tid:'d9'}]},
+    {d:'Fri 7/4',h:1,tasks:[{id:'w8f1',nm:'Full Verbal timed section: 23Q in 45 min',tid:'v12'}]},
+    {d:'Sat 7/5',h:3,tasks:[{id:'w8s1',nm:'Quant mixed drill: 30 questions in 60 min (all topics)',tid:'q17'},{id:'w8s2',nm:'DI mixed drill: 20 questions in 45 min',tid:'d7'},{id:'w8s3',nm:'Error log + bookmarks review',tid:'q16'}]},
+    {d:'Sun 7/6',h:3,tasks:[{id:'w8su1',nm:'Week 8 comprehensive review — all error logs',tid:'q17'},{id:'w8su2',nm:'Add Counting + Probability formulas to tracker',tid:'q16'}]},
+  ]},
+  {n:9,lbl:'Statistics + DS Hard + MOCK TEST #3',focus:'Mean/SD · DS Advanced Traps · DS Stats/Word · DI Strategy',
+   days:[
+    {d:'Mon 7/7',h:1,tasks:[{id:'w9m1',nm:'Statistics: Mean, Median, SD — study',tid:'q18'},{id:'w9m2',nm:'DS: Advanced Traps & Hard Cases — study',tid:'d10'}]},
+    {d:'Tue 7/8',h:1,tasks:[{id:'w9t1',nm:'DS with Statistics & Word Problems — study',tid:'d12'},{id:'w9t2',nm:'DI: Timing & Section Strategy — study',tid:'d11'}]},
+    {d:'Wed 7/9',h:1,tasks:[{id:'w9w1',nm:'Practice: 15 hard Quant (GMAT Club 700+)',tid:'q18'},{id:'w9w2',nm:'Practice: 15 DS hard set (advanced traps)',tid:'d10'}]},
+    {d:'Thu 7/10',h:1,tasks:[{id:'w9th1',nm:'Full DI timed section: 20Q in 45 min (all question types)',tid:'d11'},{id:'w9th2',nm:'CR mixed timed: 15Q in 28 min',tid:'v11'}]},
+    {d:'Fri 7/11',h:1,tasks:[{id:'w9f1',nm:'Light review — revisit bookmarked topics',tid:'q18'}]},
+    {d:'Sat 7/12',h:3,tasks:[{id:'w9s1',nm:'🧪 MOCK TEST #3 — GMAT Club Tests — target 615+',tid:'d1'},{id:'w9s2',nm:'Record score.',tid:'d1'}]},
+    {d:'Sun 7/13',h:3,tasks:[{id:'w9su1',nm:'Mock 3 thorough review — all 3 sections',tid:'q18'}]},
+  ]},
+  {n:10,lbl:'Full Revision Round 1',focus:'Weak topics from Mocks 1–3 · All sections timed',
+   days:[
+    {d:'Mon 7/14',h:1,tasks:[{id:'w10m1',nm:'Quant weak topics from Mock error log — targeted revision',tid:'q14'}]},
+    {d:'Tue 7/15',h:1,tasks:[{id:'w10t1',nm:'Verbal CR weak types — targeted re-study',tid:'v5'}]},
+    {d:'Wed 7/16',h:1,tasks:[{id:'w10w1',nm:'DI weak types (DS/TPA/MSR) — targeted re-study',tid:'d10'}]},
+    {d:'Thu 7/17',h:1,tasks:[{id:'w10th1',nm:'Mixed timed drill: 21 Quant + 20 DI (90 min)',tid:'q14'}]},
+    {d:'Fri 7/18',h:1,tasks:[{id:'w10f1',nm:'Pacing strategy: timed practice per section (section by section)',tid:'v12'}]},
+    {d:'Sat 7/19',h:3,tasks:[{id:'w10s1',nm:'Full Quant + DI timed (90 min combined)',tid:'q14'},{id:'w10s2',nm:'Error analysis + identify recurring patterns',tid:'q15'}]},
+    {d:'Sun 7/20',h:3,tasks:[{id:'w10su1',nm:'Full Verbal timed + review (45+30 min)',tid:'v12'},{id:'w10su2',nm:'Update all Formula Tracker + notes + bookmarks',tid:'q18'}]},
+  ]},
+  {n:11,lbl:'700+ Drilling + MOCK TEST #4',focus:'Hard Qs all sections · Mock 4 · Deep analysis',
+   days:[
+    {d:'Mon 7/21',h:1,tasks:[{id:'w11m1',nm:'700+ Quant set (GMAT Club hard OG questions)',tid:'q17'}]},
+    {d:'Tue 7/22',h:1,tasks:[{id:'w11t1',nm:'700+ CR set (hard Assumption + Boldface)',tid:'v7'}]},
+    {d:'Wed 7/23',h:1,tasks:[{id:'w11w1',nm:'Hard DI: MSR + TPA advanced (12 questions)',tid:'d8'}]},
+    {d:'Thu 7/24',h:1,tasks:[{id:'w11th1',nm:'Revisit all bookmarked topics — re-study any unclear ones',tid:'q1'}]},
+    {d:'Fri 7/25',h:1,tasks:[{id:'w11f1',nm:'Test-day simulation: section pacing (45+45+45 min)',tid:'v12'}]},
+    {d:'Sat 7/26',h:3,tasks:[{id:'w11s1',nm:'🧪 MOCK TEST #4 — GMAC Official (2nd free) — target 640+',tid:'d1'},{id:'w11s2',nm:'Record score.',tid:'d1'}]},
+    {d:'Sun 7/27',h:3,tasks:[{id:'w11su1',nm:'Mock 4 full review + strategy adjustment',tid:'q1'}]},
+  ]},
+  {n:12,lbl:'Final Revision + MOCK TEST #5',focus:'Formula revision · Mock 5 · Exam simulation',
+   days:[
+    {d:'Mon 7/28',h:1,tasks:[{id:'w12m1',nm:'Quant: Review all Formula Tracker entries',tid:'q10'}]},
+    {d:'Tue 7/29',h:1,tasks:[{id:'w12t1',nm:'Verbal: Review all CR question types + RC strategy notes',tid:'v1'}]},
+    {d:'Wed 7/30',h:1,tasks:[{id:'w12w1',nm:'DI: Review all 5 question type strategies',tid:'d11'}]},
+    {d:'Thu 7/31',h:1,tasks:[{id:'w12th1',nm:'Light practice: 10 mixed questions max — no hard set',tid:'q18'}]},
+    {d:'Fri 8/1',h:1,tasks:[{id:'w12f1',nm:'Mental prep — no new content. Light walk. Sleep well.',tid:'v12'}]},
+    {d:'Sat 8/2',h:3,tasks:[{id:'w12s1',nm:'🧪 MOCK TEST #5 — Simulate real exam conditions (quiet, timed)',tid:'d1'},{id:'w12s2',nm:'Target 660+. Record score.',tid:'d1'}]},
+    {d:'Sun 8/3',h:3,tasks:[{id:'w12su1',nm:'Review errors only — no new topics',tid:'q18'},{id:'w12su2',nm:'Confidence drill: redo 15 questions you got right before',tid:'q10'}]},
+  ]},
+  {n:13,lbl:'Exam Week',focus:'Light prep · Rest · Mock 6 (optional) · EXAM DAY',
+   days:[
+    {d:'Mon 8/4',h:1,tasks:[{id:'w13m1',nm:'5 easy Quant + 5 CR — confidence warmup only',tid:'q1'}]},
+    {d:'Tue 8/5',h:1,tasks:[{id:'w13t1',nm:'Read through your own notes — no new content',tid:'v1'}]},
+    {d:'Wed 8/6',h:0,tasks:[{id:'w13w1',nm:'REST DAY — light walk, good meal, 8+ hrs sleep',tid:'q1'}]},
+    {d:'Thu 8/7',h:1,tasks:[{id:'w13th1',nm:'🧪 MOCK TEST #6 (optional) — final calibration',tid:'d1'}]},
+    {d:'Fri 8/8',h:1,tasks:[{id:'w13f1',nm:'Logistics: verify test center / login / ID. REST.',tid:'q1'}]},
+    {d:'Sat 8/9',h:0,tasks:[{id:'w13s1',nm:'🎯 EXAM DAY — You\'ve got this!',tid:'d1'}]},
+  ]},
+];
+
+const MOCKS=[
+  {n:1,wk:'Week 5',dt:'Jun 14, 2025',tgt:'Baseline — see where you stand'},
+  {n:2,wk:'Week 7',dt:'Jun 28, 2025',tgt:'Target: 580+'},
+  {n:3,wk:'Week 9',dt:'Jul 12, 2025',tgt:'Target: 615+'},
+  {n:4,wk:'Week 11',dt:'Jul 26, 2025',tgt:'Target: 640+'},
+  {n:5,wk:'Week 12',dt:'Aug 2, 2025',tgt:'Target: 660+'},
+  {n:6,wk:'Week 13',dt:'Aug 7, 2025',tgt:'Final calibration (optional)'},
+];
+
+// STATE
+let S=JSON.parse(localStorage.getItem('gmat_v3')||'{}');
+['ts','tn','bm','tl','ms','wc','td','fs'].forEach(k=>{if(!S[k])S[k]={};});
+// fs = formulas array
+if(!Array.isArray(S.fs))S.fs=[];
+function save(){localStorage.setItem('gmat_v3',JSON.stringify(S));}
+
+// PAGE NAV
+let curPg='dashboard',curWk=1,curCurFilter='all',curSumFilter='all',curFCat='all';
+
+function go(p){
+  document.querySelectorAll('.pg').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(x=>x.classList.remove('active'));
+  document.getElementById('pg-'+p).classList.add('active');
+  document.querySelectorAll('.ni').forEach(n=>{if(n.getAttribute('onclick')?.includes("'"+p+"'"))n.classList.add('active');});
+  curPg=p;
+  if(p==='dashboard')updateDash();
+  if(p==='planner')renderPlanner();
+  if(p==='curriculum')renderCurriculum();
+  if(p==='summary')renderSummary();
+  if(p==='mocks')renderMocks();
+  if(p==='formulas')renderFormulas();
+  if(p==='notes'){renderNotes();renderBm();}
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function updateDash(){
+  ['quant','verbal','di'].forEach(sec=>{
+    const ts=ALL.filter(t=>t.s===sec),done=ts.filter(t=>S.ts[t.id]==='done').length;
+    const pct=ts.length?Math.round(done/ts.length*100):0;
+    document.getElementById('st-'+sec[0]).textContent=pct+'%';
+    document.getElementById('pb-'+sec[0]).style.width=pct+'%';
+  });
+  const done=ALL.filter(t=>S.ts[t.id]==='done').length,tot=ALL.length;
+  document.getElementById('st-tot').textContent=Math.round(done/tot*100)+'%';
+  document.getElementById('st-tot-s').textContent=done+' of '+tot;
+  document.getElementById('pb-tot').style.width=Math.round(done/tot*100)+'%';
+  const diff=Math.max(0,Math.ceil((new Date('2025-08-11')-new Date())/864e5));
+  document.getElementById('st-days').textContent=diff;
+  const mt=Object.keys(S.ms).length,best=mt?Math.max(...Object.values(S.ms).map(x=>parseInt(x)||0)):null;
+  document.getElementById('st-mocks').textContent=mt+'/6';
+  document.getElementById('st-mocks-s').textContent=best?'Best: '+best:'No scores yet';
+  renderScoreChart();
+  // Week 1 preview — always show week 1 since prep starts May 12
+  const w=WEEKS[0];
+  document.getElementById('wk1-preview').innerHTML=
+    `<div style="font-size:10px;color:var(--tx3);margin-bottom:8px;font-family:var(--fm)">${w.focus}</div>`+
+    w.days.slice(0,4).map(d=>`<div style="padding:6px 0;border-bottom:1px solid var(--bdr)"><span style="color:var(--tx3);font-size:10px;font-family:var(--fm)">${d.d}</span>${d.tasks.map(t=>`<div style="font-size:11px;color:var(--txt);margin-top:2px">• ${t.nm}</div>`).join('')}</div>`).join('')+
+    `<div style="margin-top:10px"><button onclick="go('planner')" style="background:var(--sur2);border:1px solid var(--bdr);color:var(--acc);padding:4px 11px;border-radius:5px;cursor:pointer;font-size:11px">Open Full Planner →</button></div>`;
+}
+
+function renderScoreChart(){
+  const sc=document.getElementById('score-chart');
+  const arr=MOCKS.map((m,i)=>({l:'M'+(i+1),v:S.ms[i+1]?parseInt(S.ms[i+1]):null}));
+  if(!arr.some(x=>x.v)){sc.innerHTML='<div style="color:var(--tx3);font-size:11px;width:100%;text-align:center;padding-top:15px;">No mock scores yet. First mock in Week 5!</div>';return;}
+  const mx=Math.max(...arr.filter(x=>x.v).map(x=>x.v),675),mn=Math.min(...arr.filter(x=>x.v).map(x=>x.v),500);
+  sc.innerHTML=arr.map(s=>`<div class="sbw"><div class="sbv">${s.v||''}</div><div class="sbar" style="height:${s.v?Math.max(5,Math.round((s.v-mn+20)/(mx-mn+40)*65)):2}px;background:${s.v?'var(--ac2)':'var(--sur3)'}"></div><div class="sbl">${s.l}</div></div>`).join('');
+}
+
+// ============================================================
+// PLANNER
+// ============================================================
+function renderPlanner(){
+  document.getElementById('wtabs').innerHTML=WEEKS.map(w=>`<div class="wt ${w.n===curWk?'active':''} ${S.wc[w.n]?'done':''}" onclick="selWk(${w.n})">W${w.n}</div>`).join('');
+  renderWeek(curWk);
+}
+function selWk(n){curWk=n;renderPlanner();}
+function toggleWkDone(){
+  S.wc[curWk]=!S.wc[curWk];save();
+  document.getElementById('wdone-btn').textContent=S.wc[curWk]?'✓ Done':'Mark Week Done';
+  document.getElementById('wdone-btn').className='wdone-btn'+(S.wc[curWk]?' on':'');
+  document.querySelectorAll('.wt').forEach((t,i)=>{t.className='wt'+(i+1===curWk?' active':'')+(S.wc[i+1]?' done':'');});
+}
+
+function renderWeek(n){
+  const w=WEEKS[n-1];
+  document.getElementById('wk-title').textContent=`Week ${n}: ${w.lbl}`;
+  const btn=document.getElementById('wdone-btn');
+  btn.textContent=S.wc[n]?'✓ Done':'Mark Week Done';
+  btn.className='wdone-btn'+(S.wc[n]?' on':'');
+  document.getElementById('wk-body').innerHTML=w.days.map(d=>`
+    <div class="drow">
+      <div class="dhdr">
+        <span class="dname">${d.d.split(' ')[0]}</span>
+        <span class="ddate">${d.d.split(' ').slice(1).join(' ')}</span>
+        ${d.h>0?`<span class="dhrs">${d.h}hr</span>`:''}
+      </div>
+      ${d.tasks.map(t=>taskCard(t)).join('')}
+    </div>`).join('');
+}
+
+function taskCard(t){
+  const topic=T[t.tid];
+  const isDone=!!S.td[t.id];
+  const pid='p-'+t.id;
+  const isBm=t.tid&&S.bm[t.tid];
+  const sec=topic?topic.s:'quant';
+  const sMock=t.tid==='d1'&&t.nm.includes('MOCK');
+  const tagCl=sMock?'tm':sec==='quant'?'tq':sec==='verbal'?'tv':'td';
+  const tagLbl=sMock?'MOCK':sec==='quant'?'QUANT':sec==='verbal'?'VERBAL':'DI';
+  const notes=t.tid?(S.tn[t.tid]||''):'';
+  const links=t.tid?(S.tl[t.tid]||[]):[];
+  const res=topic?topic.res:[{i:'▶️',l:'GMAT Ninja — Full Channel',s:'YouTube · Free · Best overall',u:'https://www.youtube.com/@GMATNinja'},{i:'💬',l:'GMAT Club',s:'gmatclub.com · Practice problems',u:'https://gmatclub.com/forum/'}];
+  return `
+  <div class="tc ${isDone?'dn':''}" id="tc-${t.id}">
+    <div class="tt" onclick="toggleTask('${t.id}')">
+      <div class="tck">${isDone?'✓':''}</div>
+      <div style="flex:1">
+        <div class="tnm">${t.nm}</div>
+        <div class="tmt">
+          <span class="tag ${tagCl}">${tagLbl}</span>
+          ${topic?`<span style="font-size:9px;color:var(--tx3)">Week ${topic.wk}</span>`:''}
+          ${isBm?'<span style="font-size:9px;color:var(--acc)">🔖</span>':''}
+        </div>
+      </div>
+      <button class="tex" onclick="event.stopPropagation();togglePanel('${pid}',this)">▸ Resources</button>
+    </div>
+    <div class="tpanel" id="${pid}">
+      ${topic?`
+      <div class="psec">
+        <div class="pst">📚 Resources — ${topic.name}</div>
+        ${res.map(r=>`<a class="rl" href="${r.u}" target="_blank"><span class="ri">${r.i}</span><div><div class="rlb">${r.l}</div><div class="rls">${r.s}</div></div></a>`).join('')}
+      </div>
+      ${topic.sample?`<div class="psec"><div class="pst">🧪 Sample Q</div><div class="sq"><div class="qt">${topic.sample.q}</div><div class="qo">${topic.sample.o}</div><div class="qa">💡 ${topic.sample.a}</div></div></div>`:''}
+      `:''}
+      <div class="psec">
+        <div class="pst" style="display:flex;align-items:center;gap:6px;">
+          <span>📝 My Notes</span>
+          <span style="flex:1;height:1px;background:var(--bdr);margin-left:4px;"></span>
+          ${t.tid?`<button class="bmbtn ${isBm?'on':''}" onclick="toggleBm('${t.tid}',this)">${isBm?'🔖 Bookmarked':'☆ Bookmark'}</button>`:''}
+        </div>
+        <textarea class="na" id="na-${t.tid}-${t.id}" placeholder="Notes, formulas, shortcuts for this topic...">${notes}</textarea>
+        <button class="sbtn" onclick="saveNote('${t.tid}','${t.id}',this)">Save Notes</button>
+      </div>
+      <div class="psec">
+        <div class="pst">🔗 My Links</div>
+        <div id="ul-${t.tid}-${t.id}">${renderLinks(t.tid,t.id)}</div>
+        <div class="alr">
+          <input type="text" id="lu-${t.tid}-${t.id}" placeholder="Paste URL...">
+          <input type="text" id="ll-${t.tid}-${t.id}" placeholder="Label (optional)">
+          <button onclick="addLink('${t.tid}','${t.id}')">+ Add</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderLinks(tid,taskId){
+  return (S.tl[tid]||[]).map((l,i)=>`<div class="ul"><span>🔗</span><a href="${l.u}" target="_blank">${l.lbl||l.u}</a><button class="uldel" onclick="delLink('${tid}','${taskId}',${i})">✕</button></div>`).join('');
+}
+function toggleTask(id){
+  S.td[id]=!S.td[id];save();
+  const c=document.getElementById('tc-'+id);
+  c?.classList.toggle('dn',S.td[id]);
+  if(c)c.querySelector('.tck').textContent=S.td[id]?'✓':'';
+}
+function togglePanel(pid,btn){
+  const el=document.getElementById(pid);
+  const o=el?.classList.toggle('op');
+  if(btn)btn.textContent=o?'▾ Resources':'▸ Resources';
+}
+function toggleBm(tid,btn){
+  S.bm[tid]=!S.bm[tid];save();
+  btn.textContent=S.bm[tid]?'🔖 Bookmarked':'☆ Bookmark';
+  btn.classList.toggle('on',S.bm[tid]);
+}
+function saveNote(tid,taskId,btn){
+  const el=document.getElementById('na-'+tid+'-'+taskId);
+  if(!el)return;
+  S.tn[tid]=el.value;save();
+  btn.textContent='Saved ✓';btn.classList.add('ok');
+  setTimeout(()=>{btn.textContent='Save Notes';btn.classList.remove('ok');},1500);
+}
+function addLink(tid,taskId){
+  const u=document.getElementById('lu-'+tid+'-'+taskId),l=document.getElementById('ll-'+tid+'-'+taskId);
+  if(!u||!u.value.trim())return;
+  if(!S.tl[tid])S.tl[tid]=[];
+  S.tl[tid].push({u:u.value.trim(),lbl:l.value.trim()});
+  save();u.value='';l.value='';
+  const c=document.getElementById('ul-'+tid+'-'+taskId);
+  if(c)c.innerHTML=renderLinks(tid,taskId);
+}
+function delLink(tid,taskId,i){
+  if(S.tl[tid])S.tl[tid].splice(i,1);save();
+  const c=document.getElementById('ul-'+tid+'-'+taskId);
+  if(c)c.innerHTML=renderLinks(tid,taskId);
+}
+
+// ============================================================
+// CURRICULUM — unified, synced, beginner→advanced
+// ============================================================
+function setCurFilter(f,el){
+  curCurFilter=f;
+  document.querySelectorAll('#cur-filter .fb').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderCurriculum();
+}
+
+function renderCurriculum(){
+  const body=document.getElementById('cur-body');
+  const sections=curCurFilter==='all'?['quant','verbal','di']:[curCurFilter];
+  let html='';
+  sections.forEach(sec=>{
+    const sm=SEC[sec];
+    const topics=bySec(sec).sort((a,b)=>a.wk-b.wk);
+    const done=topics.filter(t=>S.ts[t.id]==='done').length;
+    html+=`<div class="cur-section">
+      <div class="cs-hdr op" onclick="toggleAcc(this)">
+        <div class="cs-hdr-l">
+          <span class="tag ${sm.cl}">${sm.l.toUpperCase()}</span>
+          <span>${sm.icon} ${sm.l} — ${topics.length} Topics</span>
+        </div>
+        <span style="font-size:10px;color:var(--tx3)">${done}/${topics.length} done</span>
+      </div>
+      <div class="cs-body op">
+        ${topics.map((t,i)=>topicRow(t,i+1)).join('')}
+      </div>
+    </div>`;
+  });
+  body.innerHTML=html;
+}
+
+function topicRow(t,i){
+  const st=S.ts[t.id]||'not-started';
+  const bm=S.bm[t.id];
+  const stCl=st==='done'?'s-dn':st==='in-progress'?'s-ip':'s-ns';
+  const stLbl=st==='done'?'✓ Done':st==='in-progress'?'● In Progress':'○ Not Started';
+  const rid='tr-'+t.id;
+  const notes=S.tn[t.id]||'';
+  const links=S.tl[t.id]||[];
+  const difLabel=['','Beginner','Intermediate','Advanced'][t.dif||1];
+  const difColor=t.dif===1?'var(--ac3)':t.dif===2?'var(--acc)':'var(--red)';
+  return `
+  <div class="trow" id="trow-${t.id}">
+    <div class="trow-hdr" onclick="toggleTrow('${t.id}')">
+      <span class="trow-num">${String(i).padStart(2,'0')}</span>
+      <div style="flex:1">
+        <div class="trow-name">${t.name}</div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:2px;">
+          <span style="font-family:var(--fm);font-size:9px;color:var(--tx3)">Week ${t.wk}</span>
+          <span style="font-size:9px;color:${difColor}">${difLabel}</span>
+        </div>
+      </div>
+      <button class="tst-btn ${stCl}" onclick="event.stopPropagation();cycleStatus('${t.id}')">${stLbl}</button>
+      <button class="tbm ${bm?'on':''}" onclick="event.stopPropagation();cycleBm('${t.id}',this)">${bm?'🔖':'☆'}</button>
+    </div>
+    <div class="trow-body" id="${rid}">
+      <div class="tdesc">${t.desc}</div>
+      ${t.why?`<div class="why">⚡ <strong>Why it matters:</strong> ${t.why}</div>`:''}
+      <div class="psec">
+        <div class="pst">Question Types</div>
+        <div class="qtypes">${(t.qtypes||[]).map(q=>`<span class="qt-tag">${q}</span>`).join('')}</div>
+      </div>
+      <div class="psec">
+        <div class="pst">📚 Best Resources</div>
+        ${(t.res||[]).map(r=>`<a class="rl" href="${r.u}" target="_blank"><span class="ri">${r.i}</span><div><div class="rlb">${r.l}</div><div class="rls">${r.s}</div></div></a>`).join('')}
+      </div>
+      ${t.sample?`<div class="psec"><div class="pst">🧪 Sample Question</div><div class="sq"><div class="qt">${t.sample.q}</div><div class="qo">${t.sample.o}</div><div class="qa">💡 ${t.sample.a}</div></div></div>`:''}
+      <div class="psec">
+        <div class="pst" style="display:flex;align-items:center;gap:5px;">
+          <span>📝 My Notes</span>
+          <span style="flex:1;height:1px;background:var(--bdr)"></span>
+        </div>
+        <textarea class="na" id="na-cur-${t.id}" placeholder="Notes, shortcuts, key rules...">${notes}</textarea>
+        <button class="sbtn" onclick="saveCurNote('${t.id}',this)">Save Notes</button>
+      </div>
+      <div class="psec">
+        <div class="pst">🔗 My Links</div>
+        <div id="ul-cur-${t.id}">${renderCurLinks(t.id)}</div>
+        <div class="alr">
+          <input type="text" id="clu-${t.id}" placeholder="Paste URL...">
+          <input type="text" id="cll-${t.id}" placeholder="Label (optional)">
+          <button onclick="addCurLink('${t.id}')">+ Add</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleTrow(tid){document.getElementById('tr-'+tid)?.classList.toggle('op');}
+function toggleAcc(el){el.classList.toggle('op');el.nextElementSibling?.classList.toggle('op');}
+function cycleStatus(tid){
+  const c=S.ts[tid]||'not-started';
+  S.ts[tid]=c==='not-started'?'in-progress':c==='in-progress'?'done':'not-started';
+  save();updateDash();
+  const row=document.querySelector(`#trow-${tid} .tst-btn`);
+  if(row){const stCl=S.ts[tid]==='done'?'s-dn':S.ts[tid]==='in-progress'?'s-ip':'s-ns';
+  const stLbl=S.ts[tid]==='done'?'✓ Done':S.ts[tid]==='in-progress'?'● In Progress':'○ Not Started';
+  row.className='tst-btn '+stCl;row.textContent=stLbl;}
+}
+function cycleBm(tid,btn){S.bm[tid]=!S.bm[tid];save();btn.textContent=S.bm[tid]?'🔖':'☆';btn.classList.toggle('on',S.bm[tid]);}
+function saveCurNote(tid,btn){
+  const el=document.getElementById('na-cur-'+tid);
+  if(!el)return;S.tn[tid]=el.value;save();
+  btn.textContent='Saved ✓';btn.classList.add('ok');setTimeout(()=>{btn.textContent='Save Notes';btn.classList.remove('ok');},1500);
+}
+function renderCurLinks(tid){return (S.tl[tid]||[]).map((l,i)=>`<div class="ul"><span>🔗</span><a href="${l.u}" target="_blank">${l.lbl||l.u}</a><button class="uldel" onclick="delCurLink('${tid}',${i})">✕</button></div>`).join('');}
+function addCurLink(tid){
+  const u=document.getElementById('clu-'+tid),l=document.getElementById('cll-'+tid);
+  if(!u||!u.value.trim())return;
+  if(!S.tl[tid])S.tl[tid]=[];
+  S.tl[tid].push({u:u.value.trim(),lbl:l.value.trim()});
+  save();u.value='';l.value='';
+  const c=document.getElementById('ul-cur-'+tid);if(c)c.innerHTML=renderCurLinks(tid);
+}
+function delCurLink(tid,i){
+  if(S.tl[tid])S.tl[tid].splice(i,1);save();
+  const c=document.getElementById('ul-cur-'+tid);if(c)c.innerHTML=renderCurLinks(tid);
+}
+
+// ============================================================
+// SUMMARY TABLE
+// ============================================================
+function setSumFilter(f,el){curSumFilter=f;document.querySelectorAll('#sum-filter .fb').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderSummary();}
+function renderSummary(){
+  const topics=curSumFilter==='all'?ALL:ALL.filter(t=>t.s===curSumFilter);
+  const sorted=[...topics].sort((a,b)=>a.wk-b.wk||a.s.localeCompare(b.s));
+  document.getElementById('sum-body').innerHTML=sorted.map((t,i)=>{
+    const st=S.ts[t.id]||'not-started';
+    const stCl=st==='done'?'color:var(--ac3)':st==='in-progress'?'color:var(--acc)':'color:var(--tx3)';
+    const stLbl=st==='done'?'✓ Done':st==='in-progress'?'● In Progress':'○';
+    const difLabel=['','🟢 Beginner','🟡 Intermediate','🔴 Advanced'][t.dif||1];
+    const secLbl=t.s==='quant'?'🔢 Quant':t.s==='verbal'?'📖 Verbal':'📈 DI';
+    return `<tr>
+      <td style="color:var(--tx3);font-family:var(--fm)">${i+1}</td>
+      <td><strong>${t.name}</strong></td>
+      <td>${secLbl}</td>
+      <td style="font-family:var(--fm);color:var(--acc)">W${t.wk}</td>
+      <td>${difLabel}</td>
+      <td style="color:var(--tx2);font-size:10px;">${(t.qtypes||[]).slice(0,3).join(' · ')}</td>
+      <td style="${stCl};font-size:10px;font-weight:600">${stLbl}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ============================================================
+// MOCKS
+// ============================================================
+function renderMocks(){
+  document.getElementById('mock-grid').innerHTML=MOCKS.map(m=>{
+    const r=S.ms[m.n];
+    return`<div class="mcard">
+      <div class="mnm">Mock #${m.n}</div>
+      <div class="mwk">${m.wk}</div>
+      <div class="mdt">📅 ${m.dt}</div>
+      <div style="font-size:10px;color:var(--tx3);margin-bottom:8px">🎯 ${m.tgt}</div>
+      ${r?`<div class="mrec">${r}</div><div style="font-size:9px;color:var(--ac3);margin-top:1px">Recorded ✓</div><button class="msave" onclick="clearMock(${m.n})">Clear</button>`
+        :`<div style="display:flex;align-items:center;gap:5px;margin-bottom:5px"><input class="msi" id="mi-${m.n}" type="number" placeholder="e.g.615" min="205" max="805"><span style="font-size:10px;color:var(--tx3)">/ 805</span></div><button class="msave" onclick="saveMock(${m.n})">Save Score</button>`}
+    </div>`;
+  }).join('');
+}
+function saveMock(n){const v=document.getElementById('mi-'+n)?.value;if(!v)return;S.ms[n]=v;save();renderMocks();updateDash();}
+function clearMock(n){delete S.ms[n];save();renderMocks();updateDash();}
+
+// ============================================================
+// FORMULA TRACKER
+// ============================================================
+const CAT_LABELS={'quant-arith':'Arithmetic','quant-alg':'Algebra','quant-geo':'Geometry','quant-word':'Word Problems','quant-stat':'Statistics','di':'Data Insights','verbal':'Verbal','other':'Other'};
+
+function setFCat(c,el){curFCat=c;document.querySelectorAll('.fcat').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderFormulas();}
+
+function addFormula(){
+  const nm=document.getElementById('f-name').value.trim();
+  const fo=document.getElementById('f-formula').value.trim();
+  const nt=document.getElementById('f-note').value.trim();
+  const ca=document.getElementById('f-cat').value;
+  if(!nm||!fo)return;
+  S.fs.push({id:'f'+Date.now(),nm,fo,nt,ca});
+  save();
+  ['f-name','f-formula','f-note'].forEach(id=>{document.getElementById(id).value='';});
+  renderFormulas();
+}
+
+function delFormula(id){S.fs=S.fs.filter(f=>f.id!==id);save();renderFormulas();}
+
+function renderFormulas(){
+  const list=curFCat==='all'?S.fs:S.fs.filter(f=>f.ca===curFCat);
+  const el=document.getElementById('f-list');
+  if(!list.length){el.innerHTML='<div class="empty">No formulas yet. Add your first formula above!</div>';return;}
+  el.innerHTML=list.map(f=>`
+    <div class="fcard">
+      <div class="fcard-name">
+        <span>${f.nm}</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="fcard-sec">${CAT_LABELS[f.ca]||f.ca}</span>
+          <button class="fdel" onclick="delFormula('${f.id}')">✕</button>
+        </div>
+      </div>
+      <div class="fcard-formula">${f.fo}</div>
+      ${f.nt?`<div class="fcard-note">${f.nt}</div>`:''}
+    </div>`).join('');
+}
+
+// Pre-populate with key starter formulas
+function seedFormulas(){
+  if(S.fs.length>0)return;
+  const starters=[
+    {nm:'Distance = Rate × Time',fo:'D = R × T',nt:'Average speed = Total Distance / Total Time (NOT arithmetic mean of speeds)',ca:'quant-word'},
+    {nm:'Work Rate (combined)',fo:'1/t = 1/t₁ + 1/t₂',nt:'t = combined time. Add rates, not times.',ca:'quant-word'},
+    {nm:'Number of Factors',fo:'(a+1)(b+1)(c+1)... where N = p₁ᵃ × p₂ᵇ × p₃ᶜ',nt:'First prime-factorize the number, then apply formula.',ca:'quant-arith'},
+    {nm:'Circle Area & Circumference',fo:'A = πr²   |   C = 2πr',nt:'For sector: Area = (θ/360)×πr²   Arc = (θ/360)×2πr',ca:'quant-geo'},
+    {nm:'Slope of a Line',fo:'m = (y₂ - y₁) / (x₂ - x₁)',nt:'Parallel lines: equal slopes. Perpendicular: negative reciprocal.',ca:'quant-geo'},
+    {nm:'Pythagorean Theorem',fo:'a² + b² = c²',nt:'Common triples: 3-4-5, 5-12-13, 8-15-17. Special: 30-60-90 (1:√3:2), 45-45-90 (1:1:√2)',ca:'quant-geo'},
+    {nm:'Combinations (nCr)',fo:'nCr = n! / (r!(n-r)!)',nt:'Use when ORDER does NOT matter (selecting a committee, choosing items)',ca:'quant-word'},
+    {nm:'Permutations (nPr)',fo:'nPr = n! / (n-r)!',nt:'Use when ORDER MATTERS (arranging in a row, assigning distinct roles)',ca:'quant-word'},
+    {nm:'Probability — Complement',fo:'P(A) = 1 - P(not A)',nt:'Use when "at least one" or complex events are easier via complement.',ca:'quant-word'},
+    {nm:'Percent Change',fo:'% Change = (New - Old) / Old × 100',nt:'% of original: multiply by decimal. e.g. 40% up then 20% down = 1.4×0.8 = 1.12 (12% up)',ca:'quant-arith'},
+    {nm:'Cylinder Volume',fo:'V = πr²h',nt:'Surface area = 2πr² + 2πrh',ca:'quant-geo'},
+    {nm:'DS Answer Choices',fo:'A = Stmt 1 alone   B = Stmt 2 alone   C = Both together   D = Either alone   E = Neither',nt:'Order of testing: 1 alone → 2 alone → if both insufficient, test together.',ca:'di'},
+    {nm:'CR — Negation Test (Assumption)',fo:'Negate the answer choice. If it destroys the argument → correct assumption.',nt:'If negating makes the argument fall apart, that answer is the necessary assumption.',ca:'verbal'},
+    {nm:'Statistics — Mean formula',fo:'Mean = Sum of all values / Number of values',nt:'SD: larger when data is more spread out. Adding/removing mean has no effect on SD.',ca:'quant-stat'},
+  ];
+  S.fs=[...starters.map((f,i)=>({...f,id:'f'+i}))];
+  save();
+}
+
+// ============================================================
+// NOTES & BOOKMARKS
+// ============================================================
+function switchNB(tab,el){
+  document.querySelectorAll('.stab').forEach(t=>t.classList.remove('active'));el.classList.add('active');
+  document.getElementById('nb-notes').style.display=tab==='notes'?'block':'none';
+  document.getElementById('nb-bm').style.display=tab==='bm'?'block':'none';
+}
+function renderNotes(){
+  const q=(document.getElementById('notes-search')?.value||'').toLowerCase();
+  const items=ALL.filter(t=>S.tn[t.id]?.trim()).filter(t=>!q||t.name.toLowerCase().includes(q)||S.tn[t.id].toLowerCase().includes(q));
+  const el=document.getElementById('notes-list');
+  if(!items.length){el.innerHTML='<div class="empty">No notes yet. Add notes in any task in the Planner or All Topics page.</div>';return;}
+  el.innerHTML=items.map(t=>`<div class="ni-card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><div class="ni-nm">${t.name}</div><span class="tag ${t.s==='quant'?'tq':t.s==='verbal'?'tv':'td'}">${SEC[t.s].l}</span></div><div class="ni-ct">${S.tn[t.id].substring(0,220)}${S.tn[t.id].length>220?'…':''}</div></div>`).join('');
+}
+function renderBm(){
+  const items=ALL.filter(t=>S.bm[t.id]);
+  const el=document.getElementById('bm-list');
+  if(!items.length){el.innerHTML='<div class="empty">No bookmarks yet. Click ☆ on any task or topic to bookmark it.</div>';return;}
+  el.innerHTML=items.map(t=>`<div class="ni-card"><div style="display:flex;align-items:center;justify-content:space-between"><div class="ni-nm">🔖 ${t.name}</div><span class="tag ${t.s==='quant'?'tq':t.s==='verbal'?'tv':'td'}">${SEC[t.s].l} · Wk ${t.wk}</span></div></div>`).join('');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+seedFormulas();
+updateDash();
+</script>
+</body>
+</html>
